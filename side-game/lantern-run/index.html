@@ -58,7 +58,7 @@ let state,recordedForRun=false;
 function message(s){
  const prefix='Ruin '+(s.level+1)+' · ';
  if(!s.ended)return prefix+'Lantern light: '+s.light+'.';
- if(s.outcome==='escaped')return prefix+'You escaped with '+Math.max(0,s.light)+' light remaining. Score: '+api.score(s)+'.';
+ if(s.outcome==='escaped')return s.level===api.LEVEL_COUNT-1?prefix+'Expedition complete! All '+api.LEVEL_COUNT+' ruins cleared. Score: '+api.score(s)+'.':prefix+'You escaped with '+Math.max(0,s.light)+' light remaining. Score: '+api.score(s)+'.';
  if(s.outcome==='trapped')return prefix+'The ruins close around your path. Run ended.';
  return prefix+'Your lantern goes dark. Run ended.';
 }
@@ -111,7 +111,7 @@ function render(){
  updateExpeditionRecord();
  document.querySelectorAll('button[data-move]').forEach(button=>button.disabled=state.ended);
  hintButton.disabled=state.ended||!api.hint(state);
- restartButton.textContent=state.ended?(state.outcome==='escaped'?'Next ruin':'Try again'):'Restart ruin';
+ restartButton.textContent=state.ended?(state.outcome==='escaped'?(state.level===api.LEVEL_COUNT-1?'Replay expedition':'Next ruin'):'Try again'):'Restart ruin';
 }
 function reset(){
  let level=state?state.level:0;
