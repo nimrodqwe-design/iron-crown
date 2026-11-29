@@ -96,8 +96,10 @@ async function run(){
   assert.match(await page.locator('#status').textContent(),/^Ruin 4 · Lantern light: 12/,'the third escape unlocks the fourth ruin');
   assert.equal(await page.locator('#levelName').textContent(),'Gilded Observatory');
   await clickRoute(page,routes[3]);
+  assert.match(await page.locator('#status').textContent(),/Expedition complete! All 4 ruins cleared/,'the fourth escape announces completion of the expedition');
   assert.match(await page.locator('#status').textContent(),/New personal best saved: 720/);
   assert.equal(await page.locator('#expeditionRecord').textContent(),'Ruins cleared: 4 / 4 · Combined best: 2880');
+  assert.equal(await page.locator('#restart').textContent(),'Replay expedition','the final button clearly restarts the complete sequence');
   await page.locator('#restart').click();
   assert.match(await page.locator('#status').textContent(),/^Ruin 1 · Lantern light: 12/,'the fourth escape cycles back to the first ruin');
   assert.equal(await page.locator('#levelName').textContent(),'Broken Nave','the first ruin name returns after the final escape');
