@@ -1,6 +1,6 @@
 # Campaign Resource, Storehouse and Time Contract
 
-**Status:** finite gathering merged 25 Nov 2026; settlement storehouse vertical slice implemented on 29 Nov 2026, pending PR review and CI.  
+**Status:** finite gathering merged 25 Nov 2026; settlement storehouse vertical slice merged 29 Nov 2026 through PR #66 (main commit 4989795e171f89b77912ab15668abbf284911648). PR, push and post-merge JavaScript/Node/Chromium checks passed.  
 **Save schema:** v13.  
 **Owner:** Campaign lead developer. The world catalogue remains immutable; js/core/campaign-resources.js owns every mutable resource quantity.
 
