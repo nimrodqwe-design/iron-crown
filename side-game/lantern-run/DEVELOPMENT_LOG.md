@@ -87,5 +87,6 @@
 - **Change:** add an accessible expedition summary showing how many of the four ruins have saved best scores and the sum of those independent bests. The UI derives it from the existing progress API after each render; no second storage key, progress-schema change, new mechanic or runtime dependency is added.
 - **Compatibility:** existing version-1 progress records, including older three-entry records that expand to four, remain unchanged. The summary also works with the in-memory fallback when browser storage is unavailable.
 - **Regression:** fake-DOM tests verify the empty state and 1/4 through 4/4 totals, including a hinted first clear. Chromium tests verify the summary after each ruin, after reload and with storage blocked.
-- **Validation:** pending the isolated Lantern Run workflow on the final branch. No physical Android-device test is claimed.
-- **Next:** merge only after deterministic, UI, storage-fallback and Chromium checks pass; then keep the four existing layouts stable.
+- **Validation:** PR workflow 46245056695 and final feature push workflow 46244992299 passed state, progress storage, UI contract, storage fallback, fake-DOM interaction and real Chromium smoke checks. Chromium verified all four summary totals, reconstruction after reload and session-only records when storage is blocked. No physical Android-device test is claimed.
+- **Merge:** PR #67 merged into sidegame/lantern-run as f48dfa0ff475f1e92049432e27f4463c8b9f5da2.
+- **Next:** keep the four existing layouts stable; fix only defects demonstrated by automated browser or later physical-device testing.
