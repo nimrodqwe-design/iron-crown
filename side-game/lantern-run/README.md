@@ -3,7 +3,7 @@
 A tiny, dependency-free browser game developed as an autonomous side project.
 
 ## Current loop
-Navigate four named, deterministic 5×5 ruins with distinct hazard layouts. The current ruin name appears above the board. A visible lantern meter and move counter track the 12-move budget. Reach each exit before the light is exhausted. Failed runs retry the same layout; only a successful escape advances to the next ruin. A safe-route hint finds a next direction without moving the player or consuming lantern light; it costs 100 score points.
+Navigate four named, deterministic 5×5 ruins with distinct hazard layouts. The current ruin name appears above the board. A visible lantern meter and move counter track the 12-move budget. Reach each exit before the light is exhausted. Failed runs retry the same layout; only a successful escape advances to the next ruin. A safe-route hint finds a next direction without moving the player or consuming lantern light; it costs 100 score points. An expedition summary shows how many ruins have saved best scores and their combined total.
 
 ## Controls
 Tab to focus the ruin board and use the arrow keys, use the on-screen directional buttons, or tap an adjacent tile. Non-adjacent taps do not consume a move. Restart ruin resets the current layout; Try again appears after a failed run; Next ruin appears only after escape and cycles back to the first layout after the fourth. Arrow-key movement does not intercept keys while a button or text-entry control has focus.
@@ -36,7 +36,7 @@ The interaction harness runs the actual inline UI controller against a small fak
 
 ## Scoring and personal records
 
-Successful escapes earn a score from remaining light, move count and hints used. Each hint costs 100 score points but does not consume lantern light. Best scores are stored independently for each ruin in a small versioned local-storage record. If browser storage is unavailable or corrupt, the game continues and keeps session-only records. If accessing the browser's localStorage property itself throws, the UI explicitly creates an in-memory progress store so the current session still has personal-best feedback.
+Successful escapes earn a score from remaining light, move count and hints used. Each hint costs 100 score points but does not consume lantern light. Best scores are stored independently for each ruin in a small versioned local-storage record. The expedition summary is derived from those existing per-ruin bests, so it adds no second progress store or schema. If browser storage is unavailable or corrupt, the game continues and keeps session-only records. If accessing the browser's localStorage property itself throws, the UI explicitly creates an in-memory progress store so the current session still has personal-best feedback.
 
 
 ## Real-browser validation

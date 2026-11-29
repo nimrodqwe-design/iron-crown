@@ -78,3 +78,14 @@
 - **Validation:** PR #63's final PR-head workflow `46124831434` passed JavaScript syntax, deterministic state, progress, UI contract, storage fallback, fake-DOM interaction and real Chromium touch-emulation tests. Push workflow `46124828859` passed the same suite on the final feature head. Post-merge validation is tracked separately on `sidegame/lantern-run`. This is touch-emulated Chromium, not a physical Android-device test.
 - **Merge:** PR #63 merged into `sidegame/lantern-run` as `39872aa0956438c47ee8302d800dbd3e960fe602`.
 - **Next:** Keep all four layouts stable and use physical-device testing when hardware is available; fix only observed usability defects.
+
+
+## 29 November 2026 — combined expedition record
+
+- **Branch:** sidegame/lantern-run-expedition-records-2026-11-29, based on the isolated sidegame/lantern-run branch.
+- **Problem:** the HUD showed only the current ruin's best score. Players completing the four-ruin sequence had no compact view of overall progress.
+- **Change:** add an accessible expedition summary showing how many of the four ruins have saved best scores and the sum of those independent bests. The UI derives it from the existing progress API after each render; no second storage key, progress-schema change, new mechanic or runtime dependency is added.
+- **Compatibility:** existing version-1 progress records, including older three-entry records that expand to four, remain unchanged. The summary also works with the in-memory fallback when browser storage is unavailable.
+- **Regression:** fake-DOM tests verify the empty state and 1/4 through 4/4 totals, including a hinted first clear. Chromium tests verify the summary after each ruin, after reload and with storage blocked.
+- **Validation:** pending the isolated Lantern Run workflow on the final branch. No physical Android-device test is claimed.
+- **Next:** merge only after deterministic, UI, storage-fallback and Chromium checks pass; then keep the four existing layouts stable.

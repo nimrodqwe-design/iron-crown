@@ -41,6 +41,7 @@ async function run(){
   assert.equal(await page.locator('#lightValue').textContent(),'12 / 12');
   assert.equal(await page.locator('#moveCount').textContent(),'Moves: 0');
   assert.equal(await page.locator('#levelName').textContent(),'Broken Nave','the current ruin name is visible');
+  assert.equal(await page.locator('#expeditionRecord').textContent(),'Ruins cleared: 0 / 4 · Combined best: —','the expedition summary starts with no saved records');
 
   const board=page.locator('#grid');
   assert.equal(await board.getAttribute('tabindex'),'0','the board can receive keyboard focus');
@@ -69,6 +70,7 @@ async function run(){
   await clickRoute(page,routes[0]);
   assert.match(await page.locator('#status').textContent(),/New personal best saved: 720/);
   assert.equal(await page.locator('#bestScore').textContent(),'Best: 720');
+  assert.equal(await page.locator('#expeditionRecord').textContent(),'Ruins cleared: 1 / 4 · Combined best: 720');
   await page.locator('#restart').click();
   assert.match(await page.locator('#status').textContent(),/^Ruin 2/);
   assert.equal(await page.locator('#levelName').textContent(),'Flooded Archive');
@@ -82,17 +84,20 @@ async function run(){
   assert.equal(await page.locator('#levelName').textContent(),'Flooded Archive','retry keeps the same ruin name');
   await clickRoute(page,routes[1]);
   assert.match(await page.locator('#status').textContent(),/New personal best saved: 720/);
+  assert.equal(await page.locator('#expeditionRecord').textContent(),'Ruins cleared: 2 / 4 · Combined best: 1440');
 
   await page.locator('#restart').click();
   assert.match(await page.locator('#status').textContent(),/^Ruin 3/);
   assert.equal(await page.locator('#levelName').textContent(),'Ashen Gallery');
   await clickRoute(page,routes[2]);
   assert.match(await page.locator('#status').textContent(),/New personal best saved: 720/);
+  assert.equal(await page.locator('#expeditionRecord').textContent(),'Ruins cleared: 3 / 4 · Combined best: 2160');
   await page.locator('#restart').click();
   assert.match(await page.locator('#status').textContent(),/^Ruin 4 · Lantern light: 12/,'the third escape unlocks the fourth ruin');
   assert.equal(await page.locator('#levelName').textContent(),'Gilded Observatory');
   await clickRoute(page,routes[3]);
   assert.match(await page.locator('#status').textContent(),/New personal best saved: 720/);
+  assert.equal(await page.locator('#expeditionRecord').textContent(),'Ruins cleared: 4 / 4 · Combined best: 2880');
   await page.locator('#restart').click();
   assert.match(await page.locator('#status').textContent(),/^Ruin 1 · Lantern light: 12/,'the fourth escape cycles back to the first ruin');
   assert.equal(await page.locator('#levelName').textContent(),'Broken Nave','the first ruin name returns after the final escape');
@@ -101,6 +106,7 @@ async function run(){
   assert.deepEqual(stored.bestScores,[720,720,720,720],'all four best scores persist in browser storage');
   await page.reload({waitUntil:'load'});
   assert.equal(await page.locator('#bestScore').textContent(),'Best: 720','personal records survive a real browser reload');
+  assert.equal(await page.locator('#expeditionRecord').textContent(),'Ruins cleared: 4 / 4 · Combined best: 2880','the expedition summary is reconstructed from persisted per-ruin bests');
   await page.setViewportSize({width:320,height:720});
   const mobile=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,mainWidth:document.querySelector('main').getBoundingClientRect().width}));
   assert.ok(mobile.mainWidth<=mobile.width,'the game panel fits a narrow mobile viewport');
@@ -117,6 +123,7 @@ async function run(){
   await clickRoute(blockedPage,routes[0]);
   assert.match(await blockedPage.locator('#status').textContent(),/New session best: 720/,'blocked browser storage falls back to a session-only best score');
   assert.equal(await blockedPage.locator('#bestScore').textContent(),'Best: 720');
+  assert.equal(await blockedPage.locator('#expeditionRecord').textContent(),'Ruins cleared: 1 / 4 · Combined best: 720','session-only records also update the expedition summary');
   assert.deepEqual(blockedErrors,[],'blocked storage does not cause uncaught browser errors');
   await blockedContext.close();
 

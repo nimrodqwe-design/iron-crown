@@ -39,10 +39,10 @@ class Element{
  }
  click(){if(!this.disabled)this.dispatch('click')}
 }
-const grid=new Element('div'),status=new Element('div'),levelName=new Element('h2'),restart=new Element('button'),hint=new Element('button'),lightMeter=new Element('progress'),lightValue=new Element('output'),moveCount=new Element('output'),scoreValue=new Element('output'),bestScore=new Element('output'),hintCount=new Element('output');
+const grid=new Element('div'),status=new Element('div'),levelName=new Element('h2'),expeditionRecord=new Element('output'),restart=new Element('button'),hint=new Element('button'),lightMeter=new Element('progress'),lightValue=new Element('output'),moveCount=new Element('output'),scoreValue=new Element('output'),bestScore=new Element('output'),hintCount=new Element('output');
 lightMeter.value=0;lightMeter.max=12;
 const movement=['up','left','down','right'].map(direction=>new Element('button',{move:direction}));
-const elements={grid,status,levelName,restart,hint,lightMeter,lightValue,moveCount,scoreValue,bestScore,hintCount};
+const elements={grid,status,levelName,expeditionRecord,restart,hint,lightMeter,lightValue,moveCount,scoreValue,bestScore,hintCount};
 const document={
  body:new Element('body'),
  listeners:{},
@@ -74,6 +74,7 @@ assert.equal(moveCount.textContent,'Moves: 0');
 assert.equal(scoreValue.textContent,'Score: —');
 assert.equal(bestScore.textContent,'Best: —');
 assert.equal(hintCount.textContent,'Hints: 0');
+assert.equal(expeditionRecord.textContent,'Ruins cleared: 0 / 4 · Combined best: —','the expedition record starts empty');
 assert.equal(hint.disabled,false,'safe hint is available at the start');
 cell(4,4).click();
 assert.equal(playerAt(0,4),true,'tapping a non-adjacent tile does not move the player');
@@ -132,6 +133,7 @@ assert.match(status.textContent,/Ruin 1 · You escaped/,'the first layout safe r
 assert.equal(scoreValue.textContent,'Score: 620','a hinted escape receives the assisted score');
 assert.equal(bestScore.textContent,'Best: 620','a successful escape records a per-ruin best');
 assert.ok(stored.has(progressApi.KEY),'personal best is persisted');
+assert.equal(expeditionRecord.textContent,'Ruins cleared: 1 / 4 · Combined best: 620','the combined record includes the first ruin best');
 assert.equal(button('right').disabled,true,'movement remains disabled after escape');
 assert.equal(restart.textContent,'Next ruin','a successful escape unlocks progression');
 
@@ -144,6 +146,7 @@ assert.equal(levelName.textContent,'Flooded Archive','successful escape updates 
 assert.match(status.textContent,/Ruin 2 · You escaped/,'the second layout safe route reaches the exit');
 assert.equal(scoreValue.textContent,'Score: 720');
 assert.equal(bestScore.textContent,'Best: 720','each ruin keeps its own best score');
+assert.equal(expeditionRecord.textContent,'Ruins cleared: 2 / 4 · Combined best: 1340');
 restart.click();
 assert.equal(status.textContent,'Ruin 3 · Lantern light: 12.');
 assert.equal(levelName.textContent,'Ashen Gallery','the third ruin name is displayed');
@@ -154,6 +157,7 @@ assert.equal(status.textContent,'Ruin 3 · Lantern light: 12.','restarting an ac
 assert.match(status.textContent,/Ruin 3 · You escaped/,'the third layout safe route reaches the exit');
 assert.equal(scoreValue.textContent,'Score: 720');
 assert.equal(bestScore.textContent,'Best: 720');
+assert.equal(expeditionRecord.textContent,'Ruins cleared: 3 / 4 · Combined best: 2060');
 restart.click();
 assert.equal(status.textContent,'Ruin 4 · Lantern light: 12.','a successful third escape unlocks the fourth ruin');
 assert.equal(levelName.textContent,'Gilded Observatory','the fourth ruin has its own visible name');
@@ -161,6 +165,7 @@ assert.equal(levelName.textContent,'Gilded Observatory','the fourth ruin has its
 assert.match(status.textContent,/Ruin 4 · You escaped/,'the fourth layout safe route reaches the exit');
 assert.equal(scoreValue.textContent,'Score: 720');
 assert.equal(bestScore.textContent,'Best: 720','the fourth ruin keeps its own best score');
+assert.equal(expeditionRecord.textContent,'Ruins cleared: 4 / 4 · Combined best: 2780','all four best scores contribute to the expedition record');
 restart.click();
 assert.equal(status.textContent,'Ruin 1 · Lantern light: 12.','the completed four-ruin sequence cycles back to the first');
 assert.equal(levelName.textContent,'Broken Nave','cycling back restores the first ruin name');
