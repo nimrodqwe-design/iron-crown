@@ -44,6 +44,25 @@ async function run(){
   await page.addInitScript(value=>{if(!sessionStorage.getItem('ironCrownBrowserSeeded')){localStorage.setItem('ironCrownSave',value);sessionStorage.setItem('ironCrownBrowserSeeded','1')}},JSON.stringify(seed));
   await page.goto(url,{waitUntil:'load'});
   await page.locator('.settlement[aria-label="Kingsbridge"]').waitFor();
+  const legend=page.locator('.legend');
+  assert.equal(await legend.getAttribute('role'),'group','the map legend is exposed as a named group');
+  assert.equal(await legend.getAttribute('aria-label'),'Map marker legend');
+  const legendLabels=(await legend.locator('span').allTextContents()).map(value=>value.trim());
+  assert.deepEqual(legendLabels,['◉ Your party','⌂ Settlements','◇ Resource sites','? Unexplored landmarks','● Hostile parties','● Neutral caravans','┄ Travel route','Faint labels · Regions']);
+  const layerOrder=await page.evaluate(()=>['resourceSites','settlements','roadParties','discoveries','route','player'].map(id=>Array.from(document.querySelector('#world').children).findIndex(node=>node.id===id)));
+  assert.ok(layerOrder.every(index=>index>=0),'all map marker layers are mounted');
+  assert.deepEqual(layerOrder.slice().sort((a,b)=>a-b),layerOrder,'interactive layers render in the declared visual priority');
+  await page.setViewportSize({width:320,height:720});
+  const mobileLegend=await page.evaluate(()=>{
+   const legend=document.querySelector('.legend'),map=document.querySelector('#mapWrap'),style=getComputedStyle(legend),rect=legend.getBoundingClientRect(),mapRect=map.getBoundingClientRect();
+   return {display:style.display,overflowX:style.overflowX,left:rect.left,right:rect.right,bottom:rect.bottom,mapBottom:mapRect.bottom,documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth};
+  });
+  assert.equal(mobileLegend.display,'flex','the marker legend remains visible on mobile');
+  assert.equal(mobileLegend.overflowX,'auto','the mobile legend scrolls rather than hiding marker categories');
+  assert.ok(mobileLegend.left>=0&&mobileLegend.right<=mobileLegend.viewportWidth,'the mobile legend stays inside the viewport');
+  assert.ok(mobileLegend.bottom<=mobileLegend.mapBottom,'the mobile legend stays inside the map viewport');
+  assert.ok(mobileLegend.documentWidth<=mobileLegend.viewportWidth,'the legend does not create page-level horizontal overflow');
+  await page.setViewportSize({width:1280,height:900});
   assert.equal(await page.locator('#clock').textContent(),'DAY 1 · 08:00','the seeded campaign save loads');
   await page.locator('.settlement[aria-label="Kingsbridge"]').click();
   await page.locator('#visit').click();
