@@ -3,20 +3,26 @@
 const MATERIALS=Object.freeze({grain:'Grain',timber:'Timber',fish:'Fish',stone:'Stone',salt:'Salt',reeds:'Reeds',iron:'Iron',ore:'Ore',wool:'Wool'});
 const STOCK_BY_AVAILABILITY=Object.freeze({Abundant:24,Steady:18,Seasonal:12,Valuable:15,Limited:6,Busy:0});
 const CAPACITY=99,BATCH_SIZE=3,GATHER_MINUTES=60,MAX_DISTANCE=45;
+const STOREHOUSE_CAPACITY=120,TRANSFER_LIMIT=10,TRANSFER_MINUTES=30;
 const materialKeys=Object.keys(MATERIALS);
+const eligibleSettlement=settlement=>!!settlement&&['town','castle'].includes(settlement.kind)&&typeof settlement.id==='string';
+const quantity=(value,maximum)=>Number.isFinite(value)?Math.max(0,Math.min(maximum,Math.floor(value))):0;
 function stockFor(site){
  if(!site||!Object.prototype.hasOwnProperty.call(MATERIALS,site.type))return 0;
  return STOCK_BY_AVAILABILITY[site.availability]||0;
 }
-function createInitialState(sites){
+function emptyStore(){const store={};materialKeys.forEach(type=>{store[type]=0});return store}
+function createInitialState(sites,settlements){
  const resourceStock={};
  (Array.isArray(sites)?sites:[]).forEach(site=>{if(site&&typeof site.id==='string')resourceStock[site.id]=stockFor(site)});
  const rawMaterials={};
  materialKeys.forEach(type=>{rawMaterials[type]=0});
- return {resourceStock,rawMaterials};
+ const settlementStores={};
+ (Array.isArray(settlements)?settlements:[]).forEach(settlement=>{if(eligibleSettlement(settlement))settlementStores[settlement.id]=emptyStore()});
+ return {resourceStock,rawMaterials,settlementStores};
 }
-function restore(snapshot,sites){
- const restored=createInitialState(sites);
+function restore(snapshot,sites,settlements){
+ const restored=createInitialState(sites,settlements);
  const source=snapshot&&typeof snapshot==='object'?snapshot:{};
  const sourceStock=source.resourceStock&&typeof source.resourceStock==='object'?source.resourceStock:{};
  const sourceMaterials=source.rawMaterials&&typeof source.rawMaterials==='object'?source.rawMaterials:{};
@@ -25,14 +31,22 @@ function restore(snapshot,sites){
   const value=sourceStock[site.id],maximum=stockFor(site);
   restored.resourceStock[site.id]=Number.isFinite(value)?Math.max(0,Math.min(maximum,Math.floor(value))):maximum;
  });
- materialKeys.forEach(type=>{
-  const value=sourceMaterials[type];
-  restored.rawMaterials[type]=Number.isFinite(value)?Math.max(0,Math.min(CAPACITY,Math.floor(value))):0;
+ materialKeys.forEach(type=>{restored.rawMaterials[type]=quantity(sourceMaterials[type],CAPACITY)});
+ const sourceStores=source.settlementStores&&typeof source.settlementStores==='object'?source.settlementStores:{};
+ (Array.isArray(settlements)?settlements:[]).forEach(settlement=>{
+  if(!eligibleSettlement(settlement))return;
+  const sourceStore=sourceStores[settlement.id]&&typeof sourceStores[settlement.id]==='object'?sourceStores[settlement.id]:{};
+  let remaining=STOREHOUSE_CAPACITY;
+  materialKeys.forEach(type=>{
+   const amount=Math.min(remaining,quantity(sourceStore[type],STOREHOUSE_CAPACITY));
+   restored.settlementStores[settlement.id][type]=amount;
+   remaining-=amount;
+  });
  });
  return restored;
 }
-function snapshot(state,sites){
- return restore({resourceStock:state&&state.resourceStock,rawMaterials:state&&state.rawMaterials},sites);
+function snapshot(state,sites,settlements){
+ return restore({resourceStock:state&&state.resourceStock,rawMaterials:state&&state.rawMaterials,settlementStores:state&&state.settlementStores},sites,settlements);
 }
 function inspect(options){
  options=options||{};
@@ -74,5 +88,55 @@ function gather(options){
  state.rawMaterials[ready.resource]=ready.carried+ready.amount;
  return {ok:true,siteId:ready.siteId,resource:ready.resource,label:ready.label,amount:ready.amount,remainingStock:state.resourceStock[ready.siteId],carried:state.rawMaterials[ready.resource],capacity:CAPACITY,day:state.day,minutes:state.minutes,minutesSpent:GATHER_MINUTES};
 }
-root.IronCrownCampaignResources=Object.freeze({MATERIALS,STOCK_BY_AVAILABILITY,CAPACITY,BATCH_SIZE,GATHER_MINUTES,MAX_DISTANCE,createInitialState,restore,snapshot,inspect,gather});
+function inspectStorehouse(options){
+ options=options||{};
+ const state=options.state,settlements=Array.isArray(options.settlements)?options.settlements:[];
+ const settlement=settlements.find(item=>item&&item.id===options.settlementId)||null;
+ if(!eligibleSettlement(settlement))return {ok:false,canTransfer:false,reason:'This settlement has no storehouse.'};
+ if(!state||typeof state!=='object')return {ok:false,canTransfer:false,reason:'Campaign state is unavailable.'};
+ if(state.current!==settlement.id||state.freePosition||state.target)return {ok:false,canTransfer:false,settlementId:settlement.id,reason:'You must be at this settlement and not travelling to use its storehouse.'};
+ if(options.blocked)return {ok:false,canTransfer:false,settlementId:settlement.id,reason:'Storehouse transfers are unavailable during battle.'};
+ const store=state.settlementStores&&state.settlementStores[settlement.id];
+ if(!store||typeof store!=='object')return {ok:false,canTransfer:false,settlementId:settlement.id,reason:'Storehouse state is unavailable.'};
+ const stored=materialKeys.reduce((sum,type)=>sum+quantity(store[type],STOREHOUSE_CAPACITY),0);
+ return {ok:true,canTransfer:true,settlementId:settlement.id,name:settlement.name||settlement.id,stored,capacity:STOREHOUSE_CAPACITY,remaining:STOREHOUSE_CAPACITY-stored};
+}
+function inspectTransfer(options){
+ options=options||{};
+ const base=inspectStorehouse(options);
+ if(!base.ok)return Object.assign({},base,{canTransfer:false});
+ const state=options.state,material=options.material,direction=options.direction,amount=options.amount;
+ if(!Object.prototype.hasOwnProperty.call(MATERIALS,material))return Object.assign({},base,{canTransfer:false,reason:'Choose a known raw material.'});
+ if(direction!=='deposit'&&direction!=='withdraw')return Object.assign({},base,{canTransfer:false,reason:'Choose deposit or withdrawal.'});
+ if(!Number.isInteger(amount)||amount<1||amount>TRANSFER_LIMIT)return Object.assign({},base,{canTransfer:false,reason:'Transfer a whole number from 1 to '+TRANSFER_LIMIT+' units.'});
+ const carried=quantity(state.rawMaterials&&state.rawMaterials[material],CAPACITY);
+ const stored=quantity(state.settlementStores[base.settlementId][material],STOREHOUSE_CAPACITY);
+ if(direction==='deposit'){
+  if(carried<amount)return Object.assign({},base,{canTransfer:false,reason:'You do not carry enough '+MATERIALS[material]+'.',material,carried,stored});
+  if(base.stored+amount>STOREHOUSE_CAPACITY)return Object.assign({},base,{canTransfer:false,reason:'The storehouse does not have enough free capacity.',material,carried,stored});
+ }else{
+  if(stored<amount)return Object.assign({},base,{canTransfer:false,reason:'The storehouse does not contain enough '+MATERIALS[material]+'.',material,carried,stored});
+  if(carried+amount>CAPACITY)return Object.assign({},base,{canTransfer:false,reason:'Your carrying capacity would be exceeded.',material,carried,stored});
+ }
+ return Object.assign({},base,{canTransfer:true,material,label:MATERIALS[material],direction,amount,carried,stored,minutes:TRANSFER_MINUTES,reason:'Ready to '+direction+' '+amount+' '+MATERIALS[material]+'. Takes 30 minutes.'});
+}
+function transfer(options){
+ options=options||{};
+ const ready=inspectTransfer(options);
+ if(!ready.canTransfer)return {ok:false,reason:ready.reason};
+ if(typeof options.advanceTime!=='function')return {ok:false,reason:'Campaign time service is unavailable.'};
+ let elapsed;
+ try{elapsed=options.advanceTime(TRANSFER_MINUTES)}catch(_){return {ok:false,reason:'Campaign time could not advance.'}}
+ if(!elapsed||elapsed.ok!==true)return {ok:false,reason:elapsed&&elapsed.reason?elapsed.reason:'Campaign time could not advance.'};
+ const state=options.state,store=state.settlementStores[ready.settlementId];
+ if(ready.direction==='deposit'){
+  state.rawMaterials[ready.material]=ready.carried-ready.amount;
+  store[ready.material]=ready.stored+ready.amount;
+ }else{
+  state.rawMaterials[ready.material]=ready.carried+ready.amount;
+  store[ready.material]=ready.stored-ready.amount;
+ }
+ return {ok:true,settlementId:ready.settlementId,material:ready.material,label:ready.label,direction:ready.direction,amount:ready.amount,carried:state.rawMaterials[ready.material],stored:store[ready.material],storehouseTotal:ready.direction==='deposit'?ready.stored+ready.amount:ready.stored-ready.amount,day:state.day,minutes:state.minutes,minutesSpent:TRANSFER_MINUTES};
+}
+root.IronCrownCampaignResources=Object.freeze({MATERIALS,STOCK_BY_AVAILABILITY,CAPACITY,BATCH_SIZE,GATHER_MINUTES,MAX_DISTANCE,STOREHOUSE_CAPACITY,TRANSFER_LIMIT,TRANSFER_MINUTES,createInitialState,restore,snapshot,inspect,gather,inspectStorehouse,inspectTransfer,transfer});
 })(window);
