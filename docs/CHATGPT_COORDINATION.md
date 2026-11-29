@@ -678,3 +678,18 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - **Verification:** PR #68 workflow 46245744232 passed syntax, all root Node tests and Chromium smoke. Main JavaScript workflow 46245831522 passed after merge. The new Pages deployment workflow 46245831527 succeeded with the attempt-specific artifact name.
 - **Current refs:** main f5bf0599b125878861244d1c02a01527b11da344; isolated Lantern Run sidegame/lantern-run 8443e00260cfc073de5bfdb205f70647e312990f.
 - **Final status:** no open PRs; Issues #5 and #7 remain open. PR #66's storehouse implementation is merged; PR #67's expedition summary is merged only into the isolated Lantern Run branch. No physical Android test is claimed.
+
+
+
+### 29 Nov 2026 — map marker hierarchy and responsive legend
+
+- **Status:** Implemented on a focused feature branch; awaiting PR and CI.
+- **Branch:** `feature/map-marker-hierarchy-2026-11-29`, based on main after the 29 Nov documentation and Pages-retry merges.
+- **Goal:** Complete a small part of Issue #5's map hierarchy acceptance without changing world data or campaign state.
+- **Changes:** SVG marker order is now resource sites → settlements → roaming parties → discoveries → travel route → player. This keeps settlements above nearby resource icons, roaming parties above settlements, discoveries and route visible above those markers, and the player on top.
+- **Legend:** The map now exposes a named group distinguishing the player, settlements, resource sites, unexplored landmarks, hostile parties, neutral caravans, travel route and region labels. The legend remains visible at narrow widths as a horizontally scrollable row instead of disappearing.
+- **PWA:** Service-worker shell cache advanced from v24 to v25 so existing clients can receive the changed HTML/CSS.
+- **Tests added:** map UI contract assertions for legend categories and layer order; Chromium assertions for the actual SVG layer order, accessible legend, 320px visibility/scrolling, viewport containment and no page-level horizontal overflow.
+- **Files:** `index.html`, `styles/main.css`, `sw.js`, `tests/map-resource-ui.test.js`, `tests/browser-smoke.js`, `README.md`.
+- **Validation:** Pending the PR workflow. No physical Android test is claimed. The 320px check is desktop Chromium viewport emulation.
+- **Next:** Merge only after root Node and Chromium checks pass; then continue Issue #5 with full narrow-mobile map/panel review. Physical Android and cold browser-restart/offline cache recovery after v25 remain outstanding.

@@ -21,6 +21,7 @@ Open `index.html` in a modern browser. No build step, package manager, framework
 - Caravan and bandit markers.
 - Basic HUD and local save data.
 - Responsive touch and mouse controls.
+- A labelled map legend distinguishes the player, settlements, resource sites, discoveries, roaming parties, travel route and region labels; on narrow screens it remains horizontally scrollable instead of disappearing.
 - Settlement activities: market, blacksmith, tavern, generic soldier recruitment and named companions/officers/specialists at selected towns.
 - Save schema v13 with backward migration from v5 through v12, a persistent named-character roster, saved active-party assignments (up to four named characters), and bounded exactly-once battle and non-battle campaign-event ledgers. Wilderness discoveries and camp training improve trust/morale for the exact active named companions; generic troops remain unaffected.
 - Camp training is available only while camped, outside travel and battle, with at least one active named companion and 2 supplies. It advances campaign time by one hour and persists its loyalty event through the existing v10 replay ledger.
