@@ -683,7 +683,7 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 
 ### 29 Nov 2026 — map marker hierarchy and responsive legend
 
-- **Status:** Implemented on a focused feature branch; awaiting PR and CI.
+- **Status:** Merged through PR #70 into main as bcaa8561a9d11e3cc782cbc3c3a8a1c973455c21.
 - **Branch:** `feature/map-marker-hierarchy-2026-11-29`, based on main after the 29 Nov documentation and Pages-retry merges.
 - **Goal:** Complete a small part of Issue #5's map hierarchy acceptance without changing world data or campaign state.
 - **Changes:** SVG marker order is now resource sites → settlements → roaming parties → discoveries → travel route → player. This keeps settlements above nearby resource icons, roaming parties above settlements, discoveries and route visible above those markers, and the player on top.
@@ -691,5 +691,25 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - **PWA:** Service-worker shell cache advanced from v24 to v25 so existing clients can receive the changed HTML/CSS.
 - **Tests added:** map UI contract assertions for legend categories and layer order; Chromium assertions for the actual SVG layer order, accessible legend, 320px visibility/scrolling, viewport containment and no page-level horizontal overflow.
 - **Files:** `index.html`, `styles/main.css`, `sw.js`, `tests/map-resource-ui.test.js`, `tests/browser-smoke.js`, `README.md`.
-- **Validation:** Pending the PR workflow. No physical Android test is claimed. The 320px check is desktop Chromium viewport emulation.
-- **Next:** Merge only after root Node and Chromium checks pass; then continue Issue #5 with full narrow-mobile map/panel review. Physical Android and cold browser-restart/offline cache recovery after v25 remain outstanding.
+- **Validation:** Final PR-head Chromium/Node workflow 46247139979 and feature-push workflow 46247132392 passed. Post-merge main JavaScript checks 46247222340 and Pages deployment 46247222362 passed. The 320px layout check is desktop Chromium viewport emulation, not physical Android.
+- **Next:** Complete map/resource/settlement panel review at desktop and narrow widths. Physical Android and cold browser-restart/offline cache recovery after v25 remain outstanding.
+
+
+### 29 Nov 2026 — Lantern Run expedition completion
+
+- **Status:** Merged into the isolated sidegame/lantern-run branch through PR #71 as b332fd98e67575474ec32f8aeaee8e382b215992.
+- **Change:** The fourth successful escape now announces “Expedition complete! All 4 ruins cleared.” The final action is “Replay expedition”; it starts at Broken Nave and preserves all four personal-best records. The first three escapes still offer “Next ruin”; failed runs still offer “Try again”.
+- **Compatibility:** No state, route layout, score formula, progress storage key/schema or runtime dependency changed. Completion is derived from the current level and existing level count.
+- **Validation:** PR workflow 46246989861, feature push workflow 46246893386, and post-merge isolated-branch workflow 46247063589 passed. Coverage includes deterministic state, progress persistence, UI contract, storage fallback, fake-DOM interactions and real Chromium completion/replay. Physical Android remains untested.
+- **Next:** Keep the four layouts stable; prioritize physical touch/keyboard feedback over another mechanic.
+
+
+### 29 Nov 2026 — final two-track refs and branch reconciliation
+
+- **Current refs:** Iron Crown main = bcaa8561a9d11e3cc782cbc3c3a8a1c973455c21; isolated Lantern Run sidegame/lantern-run = b332fd98e67575474ec32f8aeaee8e382b215992.
+- **Merged PRs:** #69 documentation/Pages retry hand-off (cf0feace2bebb058d6bf2d0af37751d17befa7f4); #70 map marker hierarchy and responsive legend (bcaa8561a9d11e3cc782cbc3c3a8a1c973455c21); #71 Lantern Run expedition completion (b332fd98e67575474ec32f8aeaee8e382b215992). No open pull requests remain.
+- **Issue #5:** PR #70's marker hierarchy/legend acceptance is implemented and browser-tested. Remaining acceptance: full desktop/narrow-mobile resource and settlement panel review, physical Android, and cold offline/browser-restart recovery after cache v25. A progress comment was added to Issue #5.
+- **Issue #7:** remains open; no artificial loyalty producers were added. Add protection, promise, reckless-order or unpaid-wage events only when their real gameplay systems and replay-safe commit points exist.
+- **Historical branch audit against current main:** feature/battle-core 12 ahead / 85 behind; feature/campaign-battle-outcomes 24 / 73; feature/resumable-campaign-battles 22 / 68; feature/demo-world-resources 31 / 85; feature/daily-companion-payments 18 / 28; feature/campaign-live-casualty-browser-2026-11-28 7 / 8; fix/camp-recovery-for-companions-rebased 8 / 71; old Lantern Run accessibility branch 12 / 84. The settlement-storehouse source branch is 21 ahead / 3 behind and overlaps resource, save, UI and documentation files already integrated through PR #66. These are historical proposals, not safe merge candidates: preserve them, do not force-merge or delete.
+- **Remaining untested:** physical Android on both projects; cold browser-restart/offline cache recovery after Iron Crown cache v25. Desktop Chromium at 320px is viewport emulation, not a physical-device test.
+- **Next priorities:** Iron Crown — finish map/panel acceptance, then define one small campaign objective that consumes stored resources through the authoritative resource service; keep the map-triggered battle casualty path on the backlog unless a specific UI integration risk is found. Lantern Run — freeze the four-ruin mechanics and prioritize physical-device feedback.
