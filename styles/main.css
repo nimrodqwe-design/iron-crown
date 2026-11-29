@@ -33,3 +33,9 @@
 .company-panel{z-index:7}.company-empty{margin:4px 0;padding:10px;border:1px dashed #596653;border-radius:8px;color:#bdb69c;font:12px/1.45 Arial}
 
 .resource-actions{display:grid;gap:7px;margin-top:10px}.resource-status{min-height:2.5em;margin:10px 0;color:#e0d2a8;font:12px/1.45 Arial}.resource-actions .action{width:100%}
+
+.storehouse-controls{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:9px;margin:10px 0}
+.storehouse-controls label{display:grid;gap:5px;color:#d9bd7d;font:12px Arial}
+.storehouse-controls select,.storehouse-controls input{box-sizing:border-box;width:100%;min-width:0;padding:9px;border:1px solid #687052;border-radius:6px;background:#26372d;color:#f0e6cd;font:14px Arial}
+.storehouse-status{min-height:2.2em;margin:9px 0 0;color:#d9bd7d;font:12px/1.4 Arial}
+@media(max-width:360px){.storehouse-controls{grid-template-columns:minmax(0,1fr) 82px}}
