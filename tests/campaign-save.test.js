@@ -36,6 +36,7 @@ assert.strictEqual(firstState.characterRoster.list().length,0,'v5 migration must
 assert.strictEqual(firstState.lastCompanionPayDay,0,'legacy saves start with no paid companion day');
 assert.strictEqual(firstState.resourceStock['greyhaven-grain'],24);
 assert.strictEqual(firstState.rawMaterials.grain,0);
+assert.equal(Object.values(firstState.settlementStores.kingsbridge).reduce((sum,value)=>sum+value,0),0,'legacy saves start with empty settlement storehouses');
 const migrated=JSON.parse(storage.getItem('ironCrownSave'));
 assert.strictEqual(migrated.version,13);
 assert.strictEqual(migrated.state.troops,19);
@@ -85,7 +86,7 @@ const v6={version:6,state:{current:'greyhaven',gold:40,troops:7,characterRoster:
 storage.setItem('ironCrownSave',JSON.stringify(v6));
 const v6State=context.window.IronCrownState.createInitialState();
 const v6System=makeSystem(v6State);
-assert.strictEqual(v6System.load(),true,'v6 saves migrate to v12');
+assert.strictEqual(v6System.load(),true,'v6 saves migrate to v13');
 assert.strictEqual(v6State.troops,7);
 assert.strictEqual(v6State.characterRoster.list()[0].name,'Legacy Mara');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(v6State.activePartyIds)),[]);
@@ -94,7 +95,7 @@ const v7={version:7,state:{current:'greyhaven',gold:30,troops:6,characterRoster:
 storage.setItem('ironCrownSave',JSON.stringify(v7));
 const v7State=context.window.IronCrownState.createInitialState();
 const v7System=makeSystem(v7State);
-assert.strictEqual(v7System.load(),true,'v7 saves migrate to v12');
+assert.strictEqual(v7System.load(),true,'v7 saves migrate to v13');
 assert.strictEqual(v7State.troops,6);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(v7State.activePartyIds)),['ic:v7-campaign:character:1']);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(v7State.resolvedBattleIds)),[]);
@@ -104,7 +105,7 @@ const v8={version:8,state:{current:'greyhaven',gold:44,troops:9,activePartyIds:[
 storage.setItem('ironCrownSave',JSON.stringify(v8));
 const v8State=context.window.IronCrownState.createInitialState();
 const v8System=makeSystem(v8State);
-assert.strictEqual(v8System.load(),true,'v8 saves migrate to v12');
+assert.strictEqual(v8System.load(),true,'v8 saves migrate to v13');
 assert.strictEqual(v8State.gold,44);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(v8State.resolvedBattleIds)),['battle-old'],'v8 battle replay ledger is preserved');
 assert.strictEqual(JSON.parse(storage.getItem('ironCrownSave')).version,13);
@@ -113,10 +114,10 @@ const v9={version:9,state:{current:'greyhaven',gold:50,troops:10,activePartyIds:
 storage.setItem('ironCrownSave',JSON.stringify(v9));
 const v9State=context.window.IronCrownState.createInitialState();
 const v9System=makeSystem(v9State);
-assert.strictEqual(v9System.load(),true,'v9 saves migrate to v12');
+assert.strictEqual(v9System.load(),true,'v9 saves migrate to v13');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(v9State.resolvedBattleIds)),['battle-v9'],'v9 battle replay ledger is preserved');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(v9State.resolvedCampaignEventIds)),[],'v9 saves receive an empty non-battle event ledger');
-assert.strictEqual(JSON.parse(storage.getItem('ironCrownSave')).version,12);
+assert.strictEqual(JSON.parse(storage.getItem('ironCrownSave')).version,13);
 
 const v10={version:10,state:{current:'greyhaven',gold:55,troops:11,day:6,lastCompanionPayDay:5,characterRoster:{version:2,campaignId:'v10-campaign',nextCharacterSequence:1,nextEventSequence:2,characters:[]},activePartyIds:[],resolvedBattleIds:['battle-v10'],resolvedCampaignEventIds:['ic:v10-campaign:event:1']}};
 storage.setItem('ironCrownSave',JSON.stringify(v10));
@@ -125,11 +126,11 @@ const v10System=makeSystem(v10State);
 assert.strictEqual(v10System.load(),true,'v10 saves migrate to v13');
 assert.strictEqual(v10State.lastCompanionPayDay,5,'v10 daily payment state is preserved');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(v10State.resolvedCampaignEventIds)),['ic:v10-campaign:event:1']);
-assert.strictEqual(JSON.parse(storage.getItem('ironCrownSave')).version,12);
+assert.strictEqual(JSON.parse(storage.getItem('ironCrownSave')).version,13);
 const v11={version:11,state:{current:'greyhaven',gold:77,troops:9,day:8,lastCompanionPayDay:7,characterRoster:{version:2,campaignId:'v11-campaign',nextCharacterSequence:1,nextEventSequence:1,characters:[]},activePartyIds:[],resolvedBattleIds:[],resolvedCampaignEventIds:[]}};
 storage.setItem('ironCrownSave',JSON.stringify(v11));
 const v11State=context.window.IronCrownState.createInitialState(),v11System=makeSystem(v11State);
-assert.strictEqual(v11System.load(),true,'v11 saves migrate to v13');assert.strictEqual(v11State.gold,77);assert.strictEqual(v11State.lastCompanionPayDay,7);assert.strictEqual(v11State.resourceStock['greyhaven-grain'],24);assert.strictEqual(v11State.rawMaterials.grain,0);assert.strictEqual(JSON.parse(storage.getItem('ironCrownSave')).version,12);
+assert.strictEqual(v11System.load(),true,'v11 saves migrate to v13');assert.strictEqual(v11State.gold,77);assert.strictEqual(v11State.lastCompanionPayDay,7);assert.strictEqual(v11State.resourceStock['greyhaven-grain'],24);assert.strictEqual(v11State.rawMaterials.grain,0);assert.strictEqual(JSON.parse(storage.getItem('ironCrownSave')).version,13);
 const v12={version:12,state:{current:'kingsbridge',gold:91,troops:14,day:9,minutes:600,rawMaterials:{grain:7},resourceStock:{'greyhaven-grain':18},settlementStores:{kingsbridge:{grain:5,timber:4},stonewatch:{grain:10,stone:120},greyhaven:{grain:30},unknown:{grain:8}},characterRoster:{version:2,campaignId:'v12-campaign',nextCharacterSequence:1,nextEventSequence:1,characters:[]},activePartyIds:[],resolvedBattleIds:[],resolvedCampaignEventIds:[]}};
 storage.setItem('ironCrownSave',JSON.stringify(v12));
 const v12State=context.window.IronCrownState.createInitialState(),v12System=makeSystem(v12State);
