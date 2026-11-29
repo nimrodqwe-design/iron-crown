@@ -22,16 +22,17 @@ Open `index.html` in a modern browser. No build step, package manager, framework
 - Basic HUD and local save data.
 - Responsive touch and mouse controls.
 - Settlement activities: market, blacksmith, tavern, generic soldier recruitment and named companions/officers/specialists at selected towns.
-- Save schema v12 with backward migration from v5 through v11, a persistent named-character roster, saved active-party assignments (up to four named characters), and bounded exactly-once battle and non-battle campaign-event ledgers. Wilderness discoveries and camp training improve trust/morale for the exact active named companions; generic troops remain unaffected.
+- Save schema v13 with backward migration from v5 through v12, a persistent named-character roster, saved active-party assignments (up to four named characters), and bounded exactly-once battle and non-battle campaign-event ledgers. Wilderness discoveries and camp training improve trust/morale for the exact active named companions; generic troops remain unaffected.
 - Camp training is available only while camped, outside travel and battle, with at least one active named companion and 2 supplies. It advances campaign time by one hour and persists its loyalty event through the existing v10 replay ledger.
 - Twelve resource sites with category filtering, a persistent inspection panel, finite stock at 11 gatherable sites, proximity-gated collection, carried raw materials and save persistence.
+- Town and castle storehouses use the same raw-material service: 120 shared units per settlement, transfers of 1–10 units, 30 campaign minutes per successful transfer, and isolated inventories per settlement.
 - Hostile roaming encounters use the player-controlled battlefield view backed by the authoritative battle simulation; active named party members are carried by stable IDs, generic troop reserves are preserved, and battle casualties, rewards, hero health and participant loyalty are applied once to campaign state. Named-character casualties enter recovery; a two-hour camp rest restores them to the available roster so they can be reassigned. Active battles checkpoint every five seconds, on page hide/visibility change and immediately when paused so valid encounters can resume after reload. The battlefield can be paused and resumed with its control or the P key.
 
 ## Roadmap
 1. Add remaining loyalty producers only when their real gameplay actions and replay-safe commit points exist; discovery, camp training, daily payment and battle outcomes are integrated.
-2. Extend real-browser validation through live battle casualty, save/reload, camp recovery and reassignment; the player-controlled battlefield renderer, orders, pause and resumable checkpoints are integrated.
+2. Complete the map-triggered live casualty path and extend campaign browser validation around settlement provisioning and mobile layout.
 3. Faction diplomacy, territory ownership and kingdom progression.
-4. Define a single settlement storehouse/provisioning transaction over existing raw materials before adding sale, crafting, production or sieges.
+4. Connect stored materials to a small, useful campaign objective only after the storehouse transaction is proven stable; sale, crafting, production and sieges remain deferred.
 5. Complete desktop/narrow-mobile map validation, physical Android checks, offline/cache recovery, onboarding and release polish.
 
 This remains an early playable prototype. Named recruitment and the listed current features are implemented; roadmap items are not yet implemented.

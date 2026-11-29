@@ -91,6 +91,24 @@
   <div class="town-head"><div><div class="eyebrow">Settlement activities</div><h2 id="townTitle">Greyhaven</h2><p id="townDescription"></p></div><button class="close" id="townClose" aria-label="Leave settlement">×</button></div>
   <div class="town-balance"><span>Gold <b id="townGold">0</b></span><span>Supplies <b id="townSupplies">0</b></span><span>Troops <b id="townTroops">0</b></span></div>
   <div class="town-section"><h3>Marketplace</h3><p>Buy provisions for the road or sell surplus supplies.</p><div class="town-actions"><button class="action primary" id="buySupplies">Buy 5 supplies · 10 gold</button><button class="action" id="sellSupplies">Sell 5 supplies · 5 gold</button></div></div>
+  <div class="town-section" id="storehouseSection" style="display:none">
+   <h3>Settlement storehouse</h3>
+   <p>Keep gathered materials here between journeys. Storehouses hold 120 units in total. Each transfer moves 1–10 units and takes 30 campaign minutes.</p>
+   <div class="town-balance"><span>Stored <b id="storehouseCapacity">0 / 120</b></span><span>Free space <b id="storehouseRemaining">120 units</b></span></div>
+   <div class="storehouse-controls">
+    <label for="storehouseMaterial">Material
+     <select id="storehouseMaterial">
+      <option value="grain">Grain</option><option value="timber">Timber</option><option value="fish">Fish</option><option value="stone">Stone</option><option value="salt">Salt</option><option value="reeds">Reeds</option><option value="iron">Iron</option><option value="ore">Ore</option><option value="wool">Wool</option>
+     </select>
+    </label>
+    <label for="storehouseAmount">Units
+     <input id="storehouseAmount" type="number" inputmode="numeric" min="1" max="10" step="1" value="5">
+    </label>
+   </div>
+   <div id="storehouseInventory" class="inventory-list" aria-label="Carried and stored raw materials"></div>
+   <div class="town-actions"><button type="button" class="action primary" id="storehouseDeposit">Deposit</button><button type="button" class="action" id="storehouseWithdraw">Withdraw</button></div>
+   <p id="storehouseStatus" class="storehouse-status" aria-live="polite" aria-atomic="true">Choose a material and amount.</p>
+  </div>
   <div class="town-section" id="recruitSection"><h3>Recruitment</h3><p>Hire one available soldier for 10 gold.</p><button class="action" id="recruitSoldier">Recruit 1 soldier · 10 gold</button><div class="named-recruit-section" id="namedRecruitSection" style="display:none"><h4>Notable companions &amp; specialists</h4><p>Notable people may join your company for a negotiated price. Each person can be recruited only once.</p><div id="namedRecruitList" class="named-recruit-list"></div></div></div>
   <div class="town-section" id="blacksmithSection" style="display:none"><h3>Blacksmith</h3><p>Choose equipment for your company. Each item can only be purchased once.</p><div class="town-actions"><button class="action" id="buy-worn-sword">Worn sword · 18 gold</button><button class="action" id="buy-iron-sword">Iron sword · 35 gold</button><button class="action" id="buy-padded-armour">Padded armour · 28 gold</button><button class="action" id="buy-round-shield">Round shield · 25 gold</button></div></div>
   <div class="town-section"><h3>Inventory &amp; equipment</h3><p id="equipmentStats">Equipment bonuses · Attack +1 · Defence +1</p><div id="inventoryList" class="inventory-list"></div></div>

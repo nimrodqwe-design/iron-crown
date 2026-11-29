@@ -194,8 +194,42 @@ function renderNamedRecruitment(){
   card.append(details,button);list.append(card);
  });
 }
-function visit(){if(!selected||selected.id!==state.current)return;$('townTitle').textContent=selected.name;$('townDescription').textContent=selected.desc;$('townPanel').classList.add('open');$('townPanel').setAttribute('aria-hidden','false');$('drawer').classList.remove('open');const hasSmith=['town','castle'].includes(selected.kind);$('recruitSection').style.display=hasSmith?'block':'none';$('blacksmithSection').style.display=hasSmith?'block':'none';updateTownPanel();$('townNote').textContent='You are visiting '+selected.name+'. Prices are fixed in this first market build.'}
-function updateTownPanel(){$('townGold').textContent=state.gold;$('townSupplies').textContent=state.supplies;$('townTroops').textContent=state.troops;$('buySupplies').disabled=state.gold<10||state.supplies>999994;$('sellSupplies').disabled=state.supplies<5;$('recruitSoldier').disabled=state.gold<10||state.troops>=9999;$('tavernRest').disabled=state.gold<5||state.health>=100;renderEquipment();renderNamedRecruitment()}
+function visit(){if(!selected||selected.id!==state.current)return;$('townTitle').textContent=selected.name;$('townDescription').textContent=selected.desc;$('townPanel').classList.add('open');$('townPanel').setAttribute('aria-hidden','false');$('drawer').classList.remove('open');const hasSmith=['town','castle'].includes(selected.kind);$('recruitSection').style.display=hasSmith?'block':'none';$('blacksmithSection').style.display=hasSmith?'block':'none';$('storehouseSection').style.display=hasSmith?'block':'none';updateTownPanel();$('townNote').textContent='You are visiting '+selected.name+'. Prices are fixed in this first market build.'}
+function updateTownPanel(){$('townGold').textContent=state.gold;$('townSupplies').textContent=state.supplies;$('townTroops').textContent=state.troops;$('buySupplies').disabled=state.gold<10||state.supplies>999994;$('sellSupplies').disabled=state.supplies<5;$('recruitSoldier').disabled=state.gold<10||state.troops>=9999;$('tavernRest').disabled=state.gold<5||state.health>=100;updateStorehousePanel();renderEquipment();renderNamedRecruitment()}
+function updateStorehousePanel(){
+ const section=$('storehouseSection'),eligible=!!selected&&selected.id===state.current&&['town','castle'].includes(selected.kind);
+ section.style.display=eligible?'block':'none';
+ if(!eligible)return;
+ const api=window.IronCrownCampaignResources,options={state,settlements:places,settlementId:selected.id,blocked:!!(campaignBattle&&campaignBattle.active())};
+ const status=api.inspectStorehouse(options),store=state.settlementStores&&state.settlementStores[selected.id]||{};
+ $('storehouseCapacity').textContent=(status.stored||0)+' / '+api.STOREHOUSE_CAPACITY;
+ $('storehouseRemaining').textContent=(status.remaining===undefined?api.STOREHOUSE_CAPACITY:status.remaining)+' units';
+ const list=$('storehouseInventory');list.textContent='';
+ Object.keys(api.MATERIALS).forEach(type=>{
+  const row=document.createElement('div');row.className='inventory-row';
+  const info=document.createElement('span');
+  const carried=Number.isFinite(state.rawMaterials&&state.rawMaterials[type])?state.rawMaterials[type]:0;
+  const stored=Number.isFinite(store[type])?store[type]:0;
+  info.textContent=api.MATERIALS[type]+' · Carried '+carried+' / '+api.CAPACITY+' · Stored '+stored;
+  row.append(info);list.appendChild(row);
+ });
+ const material=$('storehouseMaterial').value,amount=Number($('storehouseAmount').value);
+ const deposit=api.inspectTransfer(Object.assign({},options,{material,amount,direction:'deposit'}));
+ const withdraw=api.inspectTransfer(Object.assign({},options,{material,amount,direction:'withdraw'}));
+ $('storehouseDeposit').disabled=!deposit.canTransfer;
+ $('storehouseWithdraw').disabled=!withdraw.canTransfer;
+ $('storehouseDeposit').title=deposit.reason;
+ $('storehouseWithdraw').title=withdraw.reason;
+ $('storehouseStatus').textContent=!status.ok?status.reason:!Number.isInteger(amount)||amount<1||amount>api.TRANSFER_LIMIT?'Enter a whole number from 1 to '+api.TRANSFER_LIMIT+'.':'Successful transfers take 30 campaign minutes. Rejected transfers cost no time or materials.';
+}
+function transferStorehouse(direction){
+ if(!selected)return;
+ const result=window.IronCrownCampaignResources.transfer({state,settlements:places,settlementId:selected.id,material:$('storehouseMaterial').value,amount:Number($('storehouseAmount').value),direction,blocked:!!(campaignBattle&&campaignBattle.active()),advanceTime:minutes=>window.IronCrownCampaignTime.advance(state,minutes)});
+ if(!result.ok){updateStorehousePanel();$('storehouseStatus').textContent=result.reason;return;}
+ updateHud();updateTownPanel();
+ const saved=save();
+ $('storehouseStatus').textContent=(direction==='deposit'?'Deposited ':'Withdrew ')+result.amount+' '+result.label.toLowerCase()+'. Thirty campaign minutes passed.'+(saved?'':' The campaign could not be saved on this device.');
+}
 function recruitNamed(candidateId){
  if(!campaignRecruitment||!selected||selected.id!==state.current)return;
  const result=campaignRecruitment.recruit(candidateId,selected.id);
@@ -305,7 +339,7 @@ function payCompanions(){
  notify('Daily companion wages paid: '+result.goldSpent+' gold.');
 }
 function updateHud(){let p=currentPoint();const values={crownProgress:state.discoveries.length+'/3',gold:state.gold,troops:state.troops,health:state.health,currentName:state.target?'On the move':state.freePosition?'The Wilderness':p.name,currentSub:(state.target?'Travelling party · '+(state.target==='__free__'?'open country':state.to.name):state.freePosition?'Unclaimed countryside':p.faction+' · '+(p.kind==='town'?'Market town':p.kind==='castle'?'Fortress':'Village'))+' · Supplies '+state.supplies,clock:'DAY '+state.day+' · '+String(Math.floor(state.minutes/60)).padStart(2,'0')+':'+String(Math.floor(state.minutes%60)).padStart(2,'0')};Object.keys(values).forEach(id=>{const el=$(id),value=String(values[id]);if(el.textContent!==value)el.textContent=value});updateCompanyButton();if(selectedResourceSite)updateResourcePanel()}
-const saveSystem=window.IronCrownSave.create({getState:()=>state,getPlace:byId,getDiscoveryIds:()=>discoveries.map(site=>site.id),getItemIds:slot=>Object.keys(items).filter(id=>!slot||items[id].slot===slot),resourceApi:window.IronCrownCampaignResources,getResourceSites:()=>resourceSites,getCharacterRoster:()=>state.characterRoster.snapshot(),setCharacterRoster:snapshot=>{state.characterRoster=window.IronCrownCharacters.restore(snapshot,{onWarning:message=>notify(message)})},createCharacterRoster:()=>window.IronCrownCharacters.create(),notify,version:window.IronCrownState.saveVersion});
+const saveSystem=window.IronCrownSave.create({getState:()=>state,getPlace:byId,getDiscoveryIds:()=>discoveries.map(site=>site.id),getItemIds:slot=>Object.keys(items).filter(id=>!slot||items[id].slot===slot),resourceApi:window.IronCrownCampaignResources,getResourceSites:()=>resourceSites,getSettlements:()=>places,getCharacterRoster:()=>state.characterRoster.snapshot(),setCharacterRoster:snapshot=>{state.characterRoster=window.IronCrownCharacters.restore(snapshot,{onWarning:message=>notify(message)})},createCharacterRoster:()=>window.IronCrownCharacters.create(),notify,version:window.IronCrownState.saveVersion});
 function save(){state.activeBattle=campaignBattle&&typeof campaignBattle.serialize==='function'?campaignBattle.serialize():null;return saveSystem.save()}
 function load(){return saveSystem.load()}
 function notify(s){let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove('show'),2100)}
@@ -319,7 +353,7 @@ wrap.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&roamMode&&!e.target.
 wrap.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.08:.92)},{passive:false});
 $('resourcePanelClose').onclick=closeResourcePanel;
 document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if($('companyPanel').classList.contains('open')){event.preventDefault();closeCompanyPanel();return}if($('resourcePanel').classList.contains('open')){event.preventDefault();closeResourcePanel()}});
-$('resourceFilter').addEventListener('change',filterResourceSites);$('resourcePanelClose').onclick=closeResourcePanel;$('resourceTravel').onclick=travelToResourceSite;$('resourceGather').onclick=gatherResource;
+$('resourceFilter').addEventListener('change',filterResourceSites);$('resourcePanelClose').onclick=closeResourcePanel;$('resourceTravel').onclick=travelToResourceSite;$('resourceGather').onclick=gatherResource;$('storehouseMaterial').addEventListener('change',updateStorehousePanel);$('storehouseAmount').addEventListener('input',updateStorehousePanel);$('storehouseDeposit').onclick=()=>transferStorehouse('deposit');$('storehouseWithdraw').onclick=()=>transferStorehouse('withdraw');
 $('companyButton').onclick=openCompanyPanel;$('companyClose').onclick=closeCompanyPanel;$('townClose').onclick=closeTown;$('buy-worn-sword').onclick=()=>buyEquipment('worn-sword');$('buy-iron-sword').onclick=()=>buyEquipment('iron-sword');$('buy-padded-armour').onclick=()=>buyEquipment('padded-armour');$('buy-round-shield').onclick=()=>buyEquipment('round-shield');$('buySupplies').onclick=buySupplies;$('sellSupplies').onclick=sellSupplies;$('recruitSoldier').onclick=recruitSoldier;$('tavernRest').onclick=tavernRest;$('audience').onclick=requestAudience;$('explore').onclick=explore;$('roamMode').onclick=()=>{roamMode=!roamMode;$('roamMode').style.borderColor=roamMode?'#e0c37e':'#697253';notify(roamMode?'Roam mode: tap open ground to set a destination.':'Roam mode off.')};$('zoomIn').onclick=()=>zoom(1.18);$('zoomOut').onclick=()=>zoom(.85);$('center').onclick=center;$('travel').onclick=travel;$('camp').onclick=camp;$('rest').onclick=rest;$('trainCompanions').onclick=trainCompanions;$('payCompanions').onclick=payCompanions;$('visit').onclick=visit;$('close').onclick=()=>$('drawer').classList.remove('open');$('cancel').onclick=cancel;
 $('pause').onclick=()=>{state.paused=!state.paused;$('pause').textContent=state.paused?'▶ Resume':'Ⅱ Pause';if(state.target){state.last=performance.now();if(!state.paused)requestAnimationFrame(tick)}};
 $('speed').onclick=()=>{state.speed=state.speed===1?2:state.speed===2?4:1;$('speed').textContent='▶▶ '+state.speed+'×'};

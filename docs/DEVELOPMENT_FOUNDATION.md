@@ -189,3 +189,9 @@ The Company panel now supports one daily wage payment for active named companion
 ## Finite resource gathering — 25 Nov 2026
 
 The 12 existing map resource sites now use campaign-owned finite stock. Eleven sites are gatherable; Silverkeep Trade Yard remains a non-gatherable trade location. Stock defaults from the immutable availability label, while raw materials are stored separately from equipment inventory and supplies. A gather action takes up to three units, requires proximity within 45 map units, advances campaign time by one hour, and respects a 99-unit capacity per material. Save v12 persists site stock and raw materials; v11 and older saves receive safe initial values. The shared campaign-time service now handles travel, tavern rest, camp rest, training and gathering rollover. See `docs/CAMPAIGN_RESOURCE_CONTRACT.md` for the full contract and validation scope.
+
+
+
+## Settlement storehouse — 29 Nov 2026
+
+The campaign resource service now owns three related mutable quantities: finite site stock, carried raw materials and independent settlement storehouses. Existing towns and castles receive a 120-unit aggregate store; villages do not. The existing settlement activities panel allows 1–10 unit deposit/withdraw transfers, each costing 30 campaign minutes. The transaction validates location, travel/battle state, material, source quantity and destination capacity before advancing time and mutating quantities. Rejections are no-ops. Save schema v13 migrates v12 and older campaigns to empty known-settlement stores while preserving existing raw materials and other campaign state. The service-worker shell cache is v24. Full acceptance rules and test boundaries are in docs/CAMPAIGN_RESOURCE_CONTRACT.md.
