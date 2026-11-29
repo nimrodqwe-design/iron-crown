@@ -90,3 +90,14 @@
 - **Validation:** PR workflow 46245056695 and final feature push workflow 46244992299 passed state, progress storage, UI contract, storage fallback, fake-DOM interaction and real Chromium smoke checks. Chromium verified all four summary totals, reconstruction after reload and session-only records when storage is blocked. No physical Android-device test is claimed.
 - **Merge:** PR #67 merged into sidegame/lantern-run as f48dfa0ff475f1e92049432e27f4463c8b9f5da2.
 - **Next:** keep the four existing layouts stable; fix only defects demonstrated by automated browser or later physical-device testing.
+
+
+## 29 November 2026 — explicit expedition completion
+
+- **Branch:** `sidegame/lantern-run-expedition-completion-2026-11-29`, based on the isolated `sidegame/lantern-run` branch after PR #67.
+- **Problem:** after the fourth escape the game immediately offered “Next ruin”, even though the expedition summary showed 4/4 records. The player could infer a fifth level was available or miss the completion moment.
+- **Change:** the fourth successful escape now announces “Expedition complete! All 4 ruins cleared.” and the action becomes “Replay expedition”. Activating it preserves all personal records and starts again at Broken Nave. The first three successful escapes still offer “Next ruin”; failed runs still offer “Try again”.
+- **Compatibility:** no state, scoring, progress storage, route layout or save format changed. The completion message is derived from the existing level index and `LEVEL_COUNT`.
+- **Regression:** UI contract, fake-DOM interaction and real Chromium tests now assert the final completion message, replay label and return to the first ruin.
+- **Validation:** pending the branch and PR Lantern Run workflows. No physical Android-device test is claimed.
+- **Next:** keep the four layouts stable; use the completed sequence as the current vertical slice and prioritize physical-device feedback over another content expansion.
