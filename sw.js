@@ -1,4 +1,4 @@
-const CACHE_NAME = "iron-crown-shell-v24";
+const CACHE_NAME = "iron-crown-shell-v25";
 const APP_SHELL = [
   "./",
   "./index.html",
