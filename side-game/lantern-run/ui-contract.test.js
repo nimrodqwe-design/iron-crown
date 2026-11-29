@@ -37,7 +37,8 @@ assert.match(html,/Math\.abs\(dx\)\+Math\.abs\(dy\)===1/,'direct taps must be li
 assert.doesNotMatch(html,/new Set\(\[['"]1,3/,'UI must not duplicate hazard coordinates');
 assert.match(html,/button\.disabled=state\.ended/,'movement controls must disable after the run ends');
 assert.match(html,/state\.ended&&state\.outcome==='escaped'/,'only a successful escape advances to the next ruin');
-assert.match(html,/state\.outcome==='escaped'\?'Next ruin':'Try again'/,'the restart control communicates the correct next action');
+assert.match(html,/state\.level===api\.LEVEL_COUNT-1\?'Replay expedition':'Next ruin'/,'the final ruin offers a clear replay action');
+assert.match(html,/Expedition complete! All '\+api\.LEVEL_COUNT\+' ruins cleared/,'the final escape communicates completion of the full expedition');
 assert.match(html,/Restart ruin/,'an active run can be restarted without advancing');
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(match=>match[1]).filter(source=>source.trim());
 assert.strictEqual(inline.length,1,'expected one inline UI script');
