@@ -1,37 +1,51 @@
-# Campaign Resource and Time Contract
+# Campaign Resource, Storehouse and Time Contract
 
-**Status:** Implemented and merged into `main` on 25 Nov 2026; merge commit `a2d4980a0440322bf15a28a59e23fd4e17c7dc97`.  
-**Save schema:** v12.  
-**Owner:** Campaign lead developer. World/map catalogue remains static content; campaign state owns all mutable quantities.
+**Status:** finite gathering merged 25 Nov 2026; settlement storehouse vertical slice implemented on 29 Nov 2026, pending PR review and CI.  
+**Save schema:** v13.  
+**Owner:** Campaign lead developer. The world catalogue remains immutable; js/core/campaign-resources.js owns every mutable resource quantity.
 
-## Static catalogue and state
+## Static catalogue and campaign state
 
-`js/data/world.js` remains the source of immutable site identity, coordinates, resource type, nearest settlement, availability label and description. The 12 existing IDs and coordinates are unchanged. Silverkeep Trade Yard is a trade location, not a harvest node.
+js/data/world.js remains the source of immutable site identity, coordinates, resource type, nearest settlement, availability label and description. The 12 existing resource-site IDs and coordinates are unchanged. Silverkeep Trade Yard is inspection-only, not a harvest node.
 
 Campaign state owns:
-- `resourceStock`: site ID → remaining integer units.
-- `rawMaterials`: material type → carried integer units.
+- resourceStock: site ID → remaining integer units.
+- rawMaterials: material type → carried integer units.
+- settlementStores: eligible settlement ID → material quantities.
 
-Initial stock derives from availability: Abundant 24, Steady 18, Seasonal 12, Valuable 15, Limited 6, Busy/trade 0. Gatherable keys are grain, timber, fish, stone, salt, reeds, iron, ore and wool. Each has a separate capacity of 99. Equipment inventory, supplies and aggregate troops remain separate.
+Only existing settlements with kind "town" or kind "castle" receive storehouses. Each is independent. Villages and unknown IDs have no storehouse. Equipment inventory, general supplies and aggregate troops remain separate.
+
+Initial site stock derives from availability: Abundant 24, Steady 18, Seasonal 12, Valuable 15, Limited 6, Busy/trade 0. Gatherable keys are grain, timber, fish, stone, salt, reeds, iron, ore and wool. Carried capacity remains 99 per material.
 
 ## Gathering rules
 
-`js/core/campaign-resources.js` is the only writer for stock and raw-material quantities. A successful gather requires a known non-trade site, distance ≤45 map units, no travel or active battle, positive stock and free capacity. It takes up to 3 units, advances campaign time by 60 minutes, consumes site stock and adds the same quantity to the matching material key. A final partial batch is allowed. Rejected actions mutate nothing. Stock does not regenerate in this slice.
+A successful gather requires a known gatherable site, distance ≤45 map units, no travel or active battle, positive stock and free carried capacity. It takes up to 3 units, advances campaign time by 60 minutes, consumes site stock and adds the same quantity to the matching carried material. A final partial batch is allowed. Rejected actions mutate nothing. Stock does not regenerate.
 
-No market sale, crafting, production chain, weight system or resource-driven quest reward is included.
+## Settlement storehouse transaction
+
+The same campaign-resources.js module is the sole writer and sanitiser for site stock, carried raw materials and settlement stores.
+
+- **Eligibility:** the party must be at the named town/castle (state.current matches), not in free-roam, not travelling and not in an active battle.
+- **Capacity:** 120 units total per settlement, shared across all material types.
+- **Transfer:** one known material and one direction per action; integer amount 1–10.
+- **Deposit:** move units from carried rawMaterials into that settlement's storehouse. Reject if carried quantity is insufficient or aggregate storehouse capacity would be exceeded.
+- **Withdraw:** move units from that settlement's storehouse into carried rawMaterials. Reject if stored quantity is insufficient or the 99-unit carried cap would be exceeded.
+- **Time:** each successful transfer advances 30 campaign minutes. Rejected transfers consume no time.
+- **Atomicity:** validate settlement, phase, material, amount, source quantity, destination capacity and time service before changing quantities. A rejected operation leaves carried materials, stored materials and campaign time unchanged.
+- **Isolation:** one settlement's store never changes another settlement's store. No gold, prices, crafting, production, regeneration, encumbrance or resource quest rewards are introduced.
 
 ## Shared time
 
-`js/core/campaign-time.js` is the shared day/minute advancement API. Travel ticks, tavern rest, two-hour camp rest, camp training and gathering use the same rollover logic. Fractional travel minutes are preserved.
+js/core/campaign-time.js is the shared day/minute advancement API. Travel ticks, tavern rest, two-hour camp rest, camp training, gathering and storehouse transfers use the same rollover logic. Fractional travel minutes are preserved.
 
 ## UI
 
-The existing resource panel displays availability, nearest settlement, site stock, carried material and current map distance. It offers travel-to-site when the site can still be harvested and gather only when all preconditions pass. Travel uses the existing off-road movement and encounter path; the player inspects the site again after arrival.
+The existing settlement activities panel exposes a compact storehouse section only at towns and castles. It shows each material's carried and stored quantity, aggregate storehouse capacity, a material selector, a bounded amount field and deposit/withdraw actions. The service, not the UI, enforces all eligibility and transaction rules. Narrow-screen controls remain inside the existing scrollable settlement panel.
 
-## Save v12
+## Save v13
 
-Save v12 persists `resourceStock` and `rawMaterials`. Version 11 and older saves receive initial site stock and an empty raw-material inventory; existing gold, troops, roster, party, battle checkpoint, payment day and replay ledgers are preserved. Load sanitises unknown keys, clamps stock to catalogue maxima and material quantities to 0–99. Newer saves remain untouched. The service-worker shell cache is v23 and precaches both new modules.
+Save v13 persists resourceStock, rawMaterials and settlementStores. Version 12 and older saves receive empty stores for each known town/castle while preserving existing carried materials, site stock, gold, troops, roster, party, battle checkpoint, payment day and replay ledgers. Load drops unknown settlements/materials, excludes villages, clamps carried quantities to 0–99 and enforces the 120-unit aggregate store capacity in stable material-key order. Newer saves remain untouched. The service-worker shell cache advances to v24 so the updated state, save, resource and UI scripts are fetched together.
 
 ## Validation
 
-Tests cover time rollover, stock defaults, trade-yard exclusion, range boundary, travel/battle blocking, depletion, full capacity, partial batches, time cost, sanitisation, v5–v11 migration, v12 round trips and newer-save protection. The Chromium smoke test covers travel-to-site, gather, reload and persistence. Physical Android and offline-launch tests remain separate release checks.
+Node coverage includes town/castle eligibility, settlement isolation, deposit/withdraw round-trip, per-material carried capacity, aggregate store capacity, transfer limit, travel/free-roam/battle gates, rejected-action no-mutation, failed time advancement, day rollover, malformed-save sanitisation and v12→v13 migration. The real Chromium smoke path deposits and withdraws through the settlement panel, verifies 30-minute costs, rejected actions, save v13 and reload persistence. Physical Android and cold browser-restart/offline cache validation remain separate release checks.
