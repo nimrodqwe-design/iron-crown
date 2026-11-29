@@ -20,6 +20,9 @@ assert.match(html,/window\.LanternRunProgress\.create\(null\)/,'a throwing local
 assert.match(html,/id="scoreValue"/);
 assert.match(html,/id="bestScore"/);
 assert.match(html,/id="hintCount"/);
+assert.match(html,/id="expeditionRecord" aria-live="polite"/,'the combined expedition record is announced politely');
+assert.match(html,/function updateExpeditionRecord\(\)/,'the UI derives an expedition summary from saved best scores');
+assert.match(html,/progress\.best\(level\)/,'the expedition summary uses the existing per-ruin record store');
 assert.match(html,/progress\.record\(state\.level,score\)/,'successful escapes record a per-ruin best score');
 assert.match(html,/does not consume lantern light/,'hint feedback must explain that it is free');
 assert.match(html,/aria-rowcount="5"/);
