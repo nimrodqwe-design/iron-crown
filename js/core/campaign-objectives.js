@@ -30,10 +30,10 @@ function complete(options){
  const ready=inspect(options);
  if(!ready.canComplete)return {ok:false,reason:ready.reason,completed:!!ready.completed};
  const state=options.state,api=options.resourceApi||root.IronCrownCampaignResources;
- const consumed=api.consumeStorehouse(Object.assign({},options,{costs:OBJECTIVE.costs,minutes:OBJECTIVE.minutes}));
- if(!consumed.ok)return {ok:false,reason:consumed.reason};
  const completedIds=Array.isArray(state.completedCampaignObjectives)?state.completedCampaignObjectives.filter(id=>typeof id==='string'):[];
  if(completedIds.includes(ID))return {ok:false,reason:'The patrol has already been provisioned.',completed:true};
+ const consumed=api.consumeStorehouse(Object.assign({},options,{costs:OBJECTIVE.costs,minutes:OBJECTIVE.minutes}));
+ if(!consumed.ok)return {ok:false,reason:consumed.reason};
  state.completedCampaignObjectives=[...new Set(completedIds.concat(ID))].slice(-100);
  state.supplies+=OBJECTIVE.reward.supplies;
  return {ok:true,objectiveId:ID,title:OBJECTIVE.title,costs:Object.assign({},OBJECTIVE.costs),reward:Object.assign({},OBJECTIVE.reward),supplies:state.supplies,minutesSpent:consumed.minutesSpent,day:state.day,minutes:state.minutes};
