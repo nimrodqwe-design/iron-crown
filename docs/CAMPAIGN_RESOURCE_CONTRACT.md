@@ -49,3 +49,20 @@ Save v13 persists resourceStock, rawMaterials and settlementStores. Version 12 a
 ## Validation
 
 Node coverage includes town/castle eligibility, settlement isolation, deposit/withdraw round-trip, per-material carried capacity, aggregate store capacity, transfer limit, travel/free-roam/battle gates, rejected-action no-mutation, failed time advancement, day rollover, malformed-save sanitisation and v12→v13 migration. The real Chromium smoke path deposits and withdraws through the settlement panel, verifies 30-minute costs, rejected actions, save v13 and reload persistence. Physical Android and cold browser-restart/offline cache validation remain separate release checks.
+
+
+## Kingsbridge patrol provisioning objective — 30 Nov 2026
+
+The first campaign objective that consumes settlement-stored materials is deliberately narrow.
+
+- **Objective:** Provision the King's Road patrol at Kingsbridge.
+- **Eligibility:** The player must be at Kingsbridge, not travelling, and not in an active campaign battle.
+- **Cost:** 4 Grain and 2 Fish from the Kingsbridge storehouse.
+- **Time:** 60 campaign minutes, charged only on successful completion.
+- **Reward:** 5 campaign supplies, added to the existing supplies balance.
+- **Completion:** `kingsbridge-patrol-provisions` is recorded in `state.completedCampaignObjectives` and persisted in save v14.
+- **Exactly once:** A completed objective is rejected after reload without another material deduction, time advance or reward.
+- **Single writer:** `campaign-resources.js` validates and consumes stored materials; the objective module owns the objective completion flag and reward.
+- **Atomic rejection:** Missing materials, wrong settlement, travel/battle phase, invalid time service or full supplies leave objective completion and material quantities unchanged.
+
+No generic quest framework, market price, crafting, production or second inventory was introduced.
