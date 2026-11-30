@@ -6,7 +6,7 @@ const world=context.window.IronCrownWorld,api=context.window.IronCrownCampaignRe
 const state=api.createInitialState(world.resourceSites,world.places);state.current='kingsbridge';state.day=1;state.minutes=480;state.supplies=5;state.settlementStores.kingsbridge.grain=4;state.settlementStores.kingsbridge.fish=2;
 const options={state,settlements:world.places,settlementId:'kingsbridge',resourceApi:api,blocked:false,advanceTime:m=>time.advance(state,m)};
 const ready=objectives.inspect(options);assert.equal(ready.canComplete,true);assert.equal(ready.minutes,60);assert.deepEqual(JSON.parse(JSON.stringify(ready.costs)),{grain:4,fish:2});assert.equal(ready.reward.supplies,5);
-const noStock=api.createInitialState(world.resourceSites,world.places);noStock.current='kingsbridge';noStock.day=1;noStock.minutes=480;
+const noStock=api.createInitialState(world.resourceSites,world.places);noStock.current='kingsbridge';noStock.day=1;noStock.minutes=480;noStock.supplies=5;
 const noStockOptions=Object.assign({},options,{state:noStock,advanceTime:m=>time.advance(noStock,m)});
 assert.equal(objectives.inspect(noStockOptions).canComplete,false);assert.match(objectives.inspect(noStockOptions).reason,/only 0 available/);
 assert.equal(noStock.minutes,480);assert.equal(noStock.supplies,5);
