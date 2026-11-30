@@ -12,7 +12,7 @@ function create(options){
  const getResourceSites=typeof options.getResourceSites==='function'?options.getResourceSites:()=>typeof window!=='undefined'&&window.IronCrownWorld?window.IronCrownWorld.resourceSites:[];
  const getSettlements=typeof options.getSettlements==='function'?options.getSettlements:()=>typeof window!=='undefined'&&window.IronCrownWorld?window.IronCrownWorld.places:[];
  const notify=typeof options.notify==='function'?options.notify:()=>{};
- const SAVE_VERSION=options.version||13;
+ const SAVE_VERSION=options.version||14;
  const PARTY_LIMIT=Number.isInteger(options.partyLimit)?Math.max(1,Math.min(12,options.partyLimit)):4;
  const STORAGE_KEY='ironCrownSave';
  function save(){
@@ -29,6 +29,7 @@ function create(options){
     activeBattle:state.activeBattle&&typeof state.activeBattle==='object'&&!Array.isArray(state.activeBattle)?state.activeBattle:null,
     resolvedBattleIds:Array.isArray(state.resolvedBattleIds)?[...new Set(state.resolvedBattleIds.filter(id=>typeof id==='string'&&id.length<=160))].slice(-200):[],
     resolvedCampaignEventIds:Array.isArray(state.resolvedCampaignEventIds)?[...new Set(state.resolvedCampaignEventIds.filter(id=>typeof id==='string'&&id.length<=160))].slice(-200):[],
+    completedCampaignObjectives:Array.isArray(state.completedCampaignObjectives)?[...new Set(state.completedCampaignObjectives.filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,80}$/.test(id)))].slice(-100):[],
     resourceStock:resourceSnapshot?resourceSnapshot.resourceStock:state.resourceStock,
     rawMaterials:resourceSnapshot?resourceSnapshot.rawMaterials:state.rawMaterials,
     settlementStores:resourceSnapshot?resourceSnapshot.settlementStores:state.settlementStores
@@ -82,6 +83,7 @@ function create(options){
    state.metCaravans=Array.isArray(d.metCaravans)?[...new Set(d.metCaravans.filter(id=>validCaravans.includes(id)))]:[];
    state.houseStanding={alder:number(d.houseStanding?.alder,0,0,100),veyne:number(d.houseStanding?.veyne,0,0,100),rowan:number(d.houseStanding?.rowan,0,0,100)};
    state.audiences=Array.isArray(d.audiences)?[...new Set(d.audiences.filter(id=>['alder','veyne','rowan'].includes(id)))]:[];
+   state.completedCampaignObjectives=Array.isArray(d.completedCampaignObjectives)?[...new Set(d.completedCampaignObjectives.filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,80}$/.test(id)))].slice(-100):[];
    if(typeof setCharacterRoster==='function'){
     if(parsed.version<=SAVE_VERSION&&d.characterRoster&&typeof d.characterRoster==='object'){
      setCharacterRoster(d.characterRoster);
