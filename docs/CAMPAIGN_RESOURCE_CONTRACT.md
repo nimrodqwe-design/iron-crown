@@ -1,7 +1,7 @@
 # Campaign Resource, Storehouse and Time Contract
 
-**Status:** finite gathering merged 25 Nov 2026; settlement storehouse vertical slice merged 29 Nov 2026 through PR #66 (main commit 4989795e171f89b77912ab15668abbf284911648). PR, push and post-merge JavaScript/Node/Chromium checks passed.  
-**Save schema:** v13.  
+**Status:** finite gathering merged 25 Nov 2026; settlement storehouse vertical slice merged 29 Nov 2026 through PR #66 (main commit 4989795e171f89b77912ab15668abbf284911648); Kingsbridge patrol provisioning is implemented in PR #73 and awaiting final CI/review. PR, push and post-merge JavaScript/Node/Chromium checks passed.  
+**Save schema:** v14.  
 **Owner:** Campaign lead developer. The world catalogue remains immutable; js/core/campaign-resources.js owns every mutable resource quantity.
 
 ## Static catalogue and campaign state
@@ -42,13 +42,13 @@ js/core/campaign-time.js is the shared day/minute advancement API. Travel ticks,
 
 The existing settlement activities panel exposes a compact storehouse section only at towns and castles. It shows each material's carried and stored quantity, aggregate storehouse capacity, a material selector, a bounded amount field and deposit/withdraw actions. The service, not the UI, enforces all eligibility and transaction rules. Narrow-screen controls remain inside the existing scrollable settlement panel.
 
-## Save v13
+## Save v14
 
-Save v13 persists resourceStock, rawMaterials and settlementStores. Version 12 and older saves receive empty stores for each known town/castle while preserving existing carried materials, site stock, gold, troops, roster, party, battle checkpoint, payment day and replay ledgers. Load drops unknown settlements/materials, excludes villages, clamps carried quantities to 0–99 and enforces the 120-unit aggregate store capacity in stable material-key order. Newer saves remain untouched. The service-worker shell cache advances to v24 so the updated state, save, resource and UI scripts are fetched together.
+Save v14 persists resourceStock, rawMaterials, settlementStores and the bounded completedCampaignObjectives list. Version 13 saves retain their existing resource and storehouse quantities and receive an empty objective-completion list; v12 and older saves also receive the existing known-town/castle store migration while preserving carried materials and the rest of the campaign state. Load drops unknown settlements/materials, excludes villages, clamps carried quantities to 0–99, enforces the 120-unit aggregate store capacity in stable material-key order and sanitises objective IDs. Newer saves remain untouched. The service-worker shell cache is v26 and includes campaign-objectives.js.
 
 ## Validation
 
-Node coverage includes town/castle eligibility, settlement isolation, deposit/withdraw round-trip, per-material carried capacity, aggregate store capacity, transfer limit, travel/free-roam/battle gates, rejected-action no-mutation, failed time advancement, day rollover, malformed-save sanitisation and v12→v13 migration. The real Chromium smoke path deposits and withdraws through the settlement panel, verifies 30-minute costs, rejected actions, save v13 and reload persistence. Physical Android and cold browser-restart/offline cache validation remain separate release checks.
+Node coverage includes town/castle eligibility, settlement isolation, deposit/withdraw round-trip, per-material carried capacity, aggregate store capacity, transfer limit, travel/free-roam/battle gates, rejected-action no-mutation, failed time advancement, day rollover and malformed-save sanitisation. Save tests cover v12→v13 store migration and v13→v14 objective-completion migration. Objective tests cover eligibility, exact material costs, reward cap, time-service failure, rejected-action no-mutation and exactly-once completion. Chromium covers storehouse transfers and the v13 load → Kingsbridge provisioning → save v14 → reload → duplicate rejection path. Physical Android and cold browser-restart/offline cache validation remain separate release checks.
 
 
 ## Kingsbridge patrol provisioning objective — 30 Nov 2026
