@@ -1,6 +1,6 @@
 # Campaign Resource, Storehouse and Time Contract
 
-**Status:** finite gathering merged 25 Nov 2026; settlement storehouse vertical slice merged 29 Nov 2026 through PR #66 (main commit 4989795e171f89b77912ab15668abbf284911648); Kingsbridge patrol provisioning is implemented in PR #73 and awaiting final CI/review. PR, push and post-merge JavaScript/Node/Chromium checks passed.  
+**Status:** finite gathering merged 25 Nov 2026; settlement storehouse vertical slice merged 29 Nov 2026 through PR #66 (main commit 4989795e171f89b77912ab15668abbf284911648); Kingsbridge patrol provisioning merged 1 Dec 2026 through PR #73 as `54aa9a69b1df7f9d8d4fd45a57f2148a5ee2a88c`; PR-head, branch-push, post-merge JavaScript/Node/Chromium checks and Pages deployment passed.  
 **Save schema:** v14.  
 **Owner:** Campaign lead developer. The world catalogue remains immutable; js/core/campaign-resources.js owns every mutable resource quantity.
 
