@@ -725,3 +725,34 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - **Tests added/updated:** Resource service consumption and rejection tests; objective exactly-once/reward/time tests; save v13→v14 migration and completion persistence; Chromium v13 load → Kingsbridge contract → material consumption → supply reward → reload → duplicate prevention.
 - **Untested until CI:** PR-head Node/Chromium checks and Pages deployment. No physical Android test is claimed.
 - **Next:** Use the same narrow pattern for one additional objective only after the first one passes end-to-end; finish remaining Issue #5 desktop/narrow-panel and cold offline cache acceptance. Do not add artificial loyalty events.
+
+
+
+### 1 Dec 2026 — Kingsbridge provisioning and two-track hand-off
+
+#### Track A — Iron Crown
+
+- **Starting baseline:** main at 2ac95f6ed6941c8152680a68cd8f77ce41fc9d1f. Inspected the current coordination contract, main, recent commits, branches, Issues #5/#7 and comments, open PR #73, its diff, comments/reviews and CI state. PR #73 was 15 commits ahead / 0 behind main, with no review comments or requested changes; the branch was mergeable.
+- **PR #73 merged:** feat(campaign): make stored materials useful through Kingsbridge patrol provisioning merged to main as 54aa9a69b1df7f9d8d4fd45a57f2148a5ee2a88c.
+- **Objective:** At Kingsbridge, deliver 4 Grain + 2 Fish from the existing storehouse to provision the King's Road patrol. Successful completion consumes those materials, advances campaign time by 60 minutes and awards 5 supplies once. The settlement panel exposes the action only at Kingsbridge.
+- **Ownership:** campaign-resources.js remains the single writer for site stock, carried raw materials and settlement stores. It now validates storehouse consumption. campaign-objectives.js owns the objective ID, completion list and reward. No second inventory or generic quest framework was introduced.
+- **Persistence/PWA:** Save v14 adds completedCampaignObjectives; v13→v14 migration preserves the existing roster, party, battle checkpoints, replay ledgers and resource/storehouse state. Service-worker shell cache is v26 and includes the objective module.
+- **CI corrections during review:** The first PR run exposed stale v25 cache assertions and save-v13 assertions in existing UI/browser tests. These were updated to v26/v14. The objective Node test was corrected to compare a VM-created array across realms via JSON; the Chromium test now matches the UI's actual completed-state message. Final PR workflow 46613240501 passed; final branch-push workflow 46613230631 passed; post-merge main workflow 46613438037 passed; Pages deployment 46613437963 succeeded.
+- **Browser evidence:** Real Chromium loads a v13 campaign at Kingsbridge, completes the objective, verifies 4 Grain and 2 Fish consumed, +5 supplies, exactly 60 campaign minutes, save v14, reload and duplicate-completion rejection. The Node suite covers invalid settlement/phase, missing materials, reward capacity, failed time advancement, no-mutation rejection and exactly-once completion.
+- **Issues:** Issue #5 updated with the objective and v14 baseline; remains open for remaining map/region, desktop/narrow-panel, physical Android and cold browser-restart/offline v26 acceptance. Issue #7 updated to save v14; no new loyalty producer was added. Protection, promises, unpaid wages and tactical-order events remain deferred until their real gameplay actions and replay-safe commit points exist.
+- **Untested:** Physical Android and cold browser-restart/offline cache recovery after v26. Chromium viewport tests are not physical-device tests.
+
+#### Track B — Lantern Run
+
+- The side game remains isolated in side-game/lantern-run/ on branch sidegame/lantern-run; it is not mixed into Iron Crown's main branch.
+- **PR #74 merged** into the side-game branch as 0afde421c1eda8fe104b1bbc275df8fbeb6ce6ac. Corrected the README to four ruins, documented the progress and storage-fallback test commands, and recorded the current completion/replay baseline. PR workflow 46612840475 and post-merge branch workflow 46613133044 passed.
+- **PR #75 merged** into the side-game branch as 2b3efbc874f75dffd646650b55dbb7ab68f17bae. Corrected the remaining stale “third-to-first” wraparound wording to “fourth-to-first”. PR workflow 46613391833 passed. No game rules, level layouts, scoring, progress schema or dependencies changed.
+- **Current side-game design:** Four deterministic 5×5 ruins, keyboard and adjacent-tile touch controls, bounded safe-route hint, independent best scores, combined expedition summary, completion and replay. Mechanics remain frozen pending device feedback.
+- **Untested:** Physical Android touch/keyboard testing. Touch-emulated Chromium is not a physical device test.
+
+#### Repository state and next priorities
+
+- **Open PRs at hand-off:** none expected after PR #73, #74 and #75 merges; verify the current GitHub queue before the next feature.
+- Historical battle, loyalty, map and resource branches remain preserved. Do not force-merge older snapshots that overlap current campaign state, save, battle, map or resource contracts.
+- **Next Iron Crown priority:** finish Issue #5's map/resource/settlement panel desktop and narrow-width acceptance, then perform physical Android and cold offline/restart checks. Add another material-consuming objective only after the first one receives gameplay feedback; keep the resource service authoritative.
+- **Next Lantern Run priority:** keep the four-level loop stable, validate on physical Android when hardware is available, and fix only observed usability defects.
