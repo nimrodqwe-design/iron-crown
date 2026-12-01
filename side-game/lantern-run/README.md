@@ -20,7 +20,9 @@ Tab to focus the ruin board and use the arrow keys, use the on-screen directiona
 ## Validation
 Run from the repository root:
 - node side-game/lantern-run/game-state.test.js
+- node side-game/lantern-run/progress.test.js
 - node side-game/lantern-run/ui-contract.test.js
+- node side-game/lantern-run/ui-storage-fallback.test.js
 - node side-game/lantern-run/ui-interaction.test.js
 
 The interaction harness also verifies that hints are available on safe runs and do not move the player or spend light.
@@ -41,4 +43,4 @@ Successful escapes earn a score from remaining light, move count and hints used.
 
 ## Real-browser validation
 
-The dedicated GitHub Actions workflow runs the deterministic Node checks and then installs Playwright only in the runner (the game itself remains dependency-free). Its Chromium smoke test serves the game locally and exercises keyboard movement, blocked movement, hints, all three ruin routes, trap retry, scoring, browser local-storage persistence across reload, a 320px viewport, and the session-only fallback when the browser's localStorage getter throws. The browser check is evidence from CI, not a claim that a physical Android device has been tested.
+The dedicated GitHub Actions workflow runs the deterministic Node checks and then installs Playwright only in the runner (the game itself remains dependency-free). Its Chromium smoke test serves the game locally and exercises keyboard movement, blocked movement, hints, all four ruin routes, trap retry, scoring, browser local-storage persistence across reload, a 320px viewport, and the session-only fallback when the browser's localStorage getter throws. The browser check is evidence from CI, not a claim that a physical Android device has been tested.
