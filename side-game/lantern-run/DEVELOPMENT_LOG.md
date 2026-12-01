@@ -101,3 +101,13 @@
 - **Regression:** UI contract, fake-DOM interaction and real Chromium tests now assert the final completion message, replay label and return to the first ruin.
 - **Validation:** pending the branch and PR Lantern Run workflows. No physical Android-device test is claimed.
 - **Next:** keep the four layouts stable; use the completed sequence as the current vertical slice and prioritize physical-device feedback over another content expansion.
+
+
+## 1 December 2026 — documentation and verification hand-off
+
+- **Baseline:** isolated `sidegame/lantern-run` at `b332fd98e67575474ec32f8aeaee8e382b215992`; the four-ruin expedition, combined personal-best summary, direct adjacent-tile touch movement, keyboard focus, storage fallback and completion/replay sequence are already implemented.
+- **Documentation correction:** the README's Chromium validation list incorrectly said “all three ruin routes” after the fourth ruin was added. It now says all four and lists the deterministic progress and blocked-storage test commands alongside the existing state/UI tests.
+- **Scope:** documentation only. No puzzle layouts, movement, score formula, records, storage schema or runtime dependencies changed.
+- **Prior runtime evidence:** PR #71's real Chromium completion/replay workflow `46247063589` passed on the isolated branch; PR workflow `46246989861` and feature push workflow `46246893386` passed the corresponding state, progress, UI, storage-fallback, fake-DOM and Chromium checks.
+- **Not tested:** physical Android hardware remains unavailable; touch emulation is not a device test. No new runtime code was changed in this documentation hand-off.
+- **Next:** keep the four-ruin mechanics frozen; perform physical Android touch/keyboard checks when a device is available, and fix only observed defects.
