@@ -94,7 +94,7 @@ async function run(){
   assert.equal(await page.locator('#clock').textContent(),'DAY 1 · 09:00','training advances one campaign hour');
 
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
-  assert.equal(saved.version,13);
+  assert.equal(saved.version,14);
   assert.equal(saved.state.resourceStock['greyhaven-grain'],24);
   assert.equal(saved.state.rawMaterials.grain,0);
   assert.equal(saved.state.lastCompanionPayDay,1);
@@ -244,7 +244,7 @@ async function run(){
   await storePage.locator('#storehouseDeposit').click();
   assert.equal(await storePage.locator('#clock').textContent(),'DAY 1 · 08:30','deposit advances exactly 30 campaign minutes');
   let storeSaved=await storePage.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
-  assert.equal(storeSaved.version,14,'the storehouse action writes save v13');
+  assert.equal(storeSaved.version,14,'the storehouse action writes save v14');
   assert.equal(storeSaved.state.rawMaterials.grain,5);
   assert.equal(storeSaved.state.settlementStores.kingsbridge.grain,5);
   assert.equal(storeSaved.state.minutes,510);
