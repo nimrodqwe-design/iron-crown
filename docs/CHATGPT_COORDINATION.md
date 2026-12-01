@@ -756,3 +756,15 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - Historical battle, loyalty, map and resource branches remain preserved. Do not force-merge older snapshots that overlap current campaign state, save, battle, map or resource contracts.
 - **Next Iron Crown priority:** finish Issue #5's map/resource/settlement panel desktop and narrow-width acceptance, then perform physical Android and cold offline/restart checks. Add another material-consuming objective only after the first one receives gameplay feedback; keep the resource service authoritative.
 - **Next Lantern Run priority:** keep the four-level loop stable, validate on physical Android when hardware is available, and fix only observed usability defects.
+
+
+#### 1 Dec 2026 — historical branch comparison against current main
+
+- feature/battle-core: 12 ahead / 112 behind; changes are an older battle-simulation and test snapshot plus coordination text.
+- feature/campaign-battle-outcomes: 24 ahead / 100 behind across 18 files, including campaign-battle, battle simulation, roster, party, save, state, game and documentation.
+- feature/resumable-campaign-battles: 22 ahead / 95 behind across 15 files, including battle simulation/view, campaign battle, save, state, game and tests.
+- feature/demo-world-resources: 31 ahead / 112 behind across 7 files.
+- feature/daily-companion-payments: 18 ahead / 55 behind across 16 files; the current payment producer is already integrated through later mainline work.
+- feature/campaign-settlement-storehouses-2026-11-29: 21 ahead / 32 behind across 18 files, overlapping the resource service, save, state, settlement UI, PWA shell and tests now integrated through PR #66 and the v14 objective work.
+- fix/camp-recovery-for-companions-rebased: 8 ahead / 98 behind across 7 files; feature/campaign-live-casualty-browser-2026-11-28: 7 ahead / 35 behind across 4 files. The current mainline has the casualty/recovery browser test from PR #62.
+- These branches remain preserved as historical snapshots. Their changes overlap newer authoritative contracts and should not be wholesale merged or force-updated; recover only a specific still-missing behaviour with a fresh, narrowly scoped branch and tests.
