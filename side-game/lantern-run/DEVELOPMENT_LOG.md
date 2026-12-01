@@ -111,3 +111,9 @@
 - **Prior runtime evidence:** PR #71's real Chromium completion/replay workflow `46247063589` passed on the isolated branch; PR workflow `46246989861` and feature push workflow `46246893386` passed the corresponding state, progress, UI, storage-fallback, fake-DOM and Chromium checks.
 - **Not tested:** physical Android hardware remains unavailable; touch emulation is not a device test. No new runtime code was changed in this documentation hand-off.
 - **Next:** keep the four-ruin mechanics frozen; perform physical Android touch/keyboard checks when a device is available, and fix only observed defects.
+
+
+### 1 December 2026 — wraparound wording correction
+
+- Corrected the README interaction-test description from a three-level wraparound to the implemented four-level fourth-to-first wraparound. The earlier README update fixed the route count but left this older phrase behind.
+- Documentation only; no runtime or progress-state changes. The existing side-game CI workflow reruns all deterministic and Chromium checks on the PR.
