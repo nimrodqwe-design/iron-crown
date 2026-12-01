@@ -27,7 +27,7 @@ Run from the repository root:
 
 The interaction harness also verifies that hints are available on safe runs and do not move the player or spend light.
 
-The interaction harness runs the actual inline UI controller against a small fake DOM and checks keyboard input, touch-button clicks, blocked movement, traps, same-layout retry, successful progression, third-to-first cycle wrap and restart.
+The interaction harness runs the actual inline UI controller against a small fake DOM and checks keyboard input, touch-button clicks, blocked movement, traps, same-layout retry, successful progression, fourth-to-first cycle wrap and restart.
 
 ## Design constraints
 - One HTML file, no build tooling or external assets.
