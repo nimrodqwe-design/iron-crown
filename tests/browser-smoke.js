@@ -299,7 +299,7 @@ async function run(){
   await objectivePage.locator('.settlement[aria-label="Kingsbridge"]').click();
   await objectivePage.locator('#visit').click();
   assert.equal(await objectivePage.locator('#campaignObjectiveComplete').isDisabled(),true,'a completed objective cannot be repeated after reload');
-  assert.match(await objectivePage.locator('#campaignObjectiveStatus').textContent(),/already been provisioned/);
+  assert.match(await objectivePage.locator('#campaignObjectiveStatus').textContent(),/patrol is provisioned/);
   objectiveSaved=await objectivePage.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
   assert.equal(objectiveSaved.state.supplies,10,'reload does not duplicate the reward');
   assert.equal(objectiveSaved.state.minutes,540,'reload does not duplicate the time cost');
