@@ -94,7 +94,7 @@ async function run(){
   assert.equal(await page.locator('#clock').textContent(),'DAY 1 · 09:00','training advances one campaign hour');
 
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
-  assert.equal(saved.version,13);
+  assert.equal(saved.version,14);
   assert.equal(saved.state.resourceStock['greyhaven-grain'],24);
   assert.equal(saved.state.rawMaterials.grain,0);
   assert.equal(saved.state.lastCompanionPayDay,1);
@@ -201,7 +201,7 @@ async function run(){
   assert.deepEqual(casualty.result.characterOutcomes,[{characterId:casualty.characterId,alive:false,hp:0,maxHp:46}],'the simulation reports the exact named companion casualty');
   assert.equal(casualty.duplicate.duplicate,true,'replaying the same result is rejected as a duplicate');
   assert.equal(casualty.saves,2,'battle start and result each save once; duplicate replay does not save again');
-  assert.equal(casualty.save.version,13);
+  assert.equal(casualty.save.version,14);
   assert.equal(casualty.save.state.characterRoster.characters[0].status,'recovering','the casualty is persisted as recovering');
   assert.deepEqual(casualty.save.state.activePartyIds,[],'the casualty is removed from the persisted active party');
   assert.equal(casualty.save.state.resolvedBattleIds.length,1,'the battle result is persisted exactly once');
@@ -244,7 +244,7 @@ async function run(){
   await storePage.locator('#storehouseDeposit').click();
   assert.equal(await storePage.locator('#clock').textContent(),'DAY 1 · 08:30','deposit advances exactly 30 campaign minutes');
   let storeSaved=await storePage.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
-  assert.equal(storeSaved.version,13,'the storehouse action writes save v13');
+  assert.equal(storeSaved.version,14,'the storehouse action writes save v14');
   assert.equal(storeSaved.state.rawMaterials.grain,5);
   assert.equal(storeSaved.state.settlementStores.kingsbridge.grain,5);
   assert.equal(storeSaved.state.minutes,510);
@@ -274,6 +274,38 @@ async function run(){
   assert.deepEqual(storeErrors,[],'storehouse browser session has no uncaught page errors');
   await storeContext.close();
 
+  const objectiveContext=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});
+  const objectivePage=await objectiveContext.newPage(),objectiveErrors=[];
+  objectivePage.setDefaultTimeout(10000);objectivePage.on('pageerror',error=>objectiveErrors.push(error.message));
+  const objectiveSeed={version:13,state:{current:'kingsbridge',freePosition:null,gold:85,troops:12,health:100,day:1,minutes:480,camped:false,supplies:5,lastCompanionPayDay:0,inventory:['worn-blade','travel-cloak'],equipment:{weapon:'worn-blade',armour:'travel-cloak',offhand:null},discoveries:[],defeatedParties:[],metCaravans:[],houseStanding:{alder:0,veyne:0,rowan:0},audiences:[],resourceStock:{},rawMaterials:{},settlementStores:{kingsbridge:{grain:4,fish:2}},activePartyIds:[],activeBattle:null,resolvedBattleIds:[],resolvedCampaignEventIds:[],characterRoster:{version:2,campaignId:'objective-browser',nextCharacterSequence:1,nextEventSequence:1,characters:[]}}};
+  await objectivePage.addInitScript(value=>{if(!sessionStorage.getItem('objectiveBrowserSeeded')){localStorage.setItem('ironCrownSave',value);sessionStorage.setItem('objectiveBrowserSeeded','1')}},JSON.stringify(objectiveSeed));
+  await objectivePage.goto(url,{waitUntil:'load'});
+  assert.equal(await objectivePage.locator('#clock').textContent(),'DAY 1 · 08:00','v13 campaign loads before objective migration');
+  await objectivePage.locator('.settlement[aria-label="Kingsbridge"]').click();
+  await objectivePage.locator('#visit').click();
+  assert.equal(await objectivePage.locator('#campaignObjectiveSection').isVisible(),true,'Kingsbridge exposes its provisioning contract');
+  assert.equal(await objectivePage.locator('#campaignObjectiveComplete').isDisabled(),false,'the contract is available with its required stored materials');
+  await objectivePage.locator('#campaignObjectiveComplete').click();
+  assert.equal(await objectivePage.locator('#clock').textContent(),'DAY 1 · 09:00','successful provisioning advances exactly one hour');
+  assert.equal(await objectivePage.locator('#townSupplies').textContent(),'10','the contract awards five supplies');
+  let objectiveSaved=await objectivePage.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
+  assert.equal(objectiveSaved.version,14,'the objective writes save v14');
+  assert.deepEqual(objectiveSaved.state.completedCampaignObjectives,['kingsbridge-patrol-provisions']);
+  assert.equal(objectiveSaved.state.settlementStores.kingsbridge.grain,0);
+  assert.equal(objectiveSaved.state.settlementStores.kingsbridge.fish,0);
+  assert.equal(objectiveSaved.state.supplies,10);
+  await objectivePage.locator('#townClose').click();
+  await objectivePage.reload({waitUntil:'load'});
+  await objectivePage.locator('.settlement[aria-label="Kingsbridge"]').click();
+  await objectivePage.locator('#visit').click();
+  assert.equal(await objectivePage.locator('#campaignObjectiveComplete').isDisabled(),true,'a completed objective cannot be repeated after reload');
+  assert.match(await objectivePage.locator('#campaignObjectiveStatus').textContent(),/patrol is provisioned/);
+  objectiveSaved=await objectivePage.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
+  assert.equal(objectiveSaved.state.supplies,10,'reload does not duplicate the reward');
+  assert.equal(objectiveSaved.state.minutes,540,'reload does not duplicate the time cost');
+  assert.deepEqual(objectiveErrors,[],'provisioning browser session has no uncaught page errors');
+  await objectiveContext.close();
+
   const resourceContext=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});
   const resourcePage=await resourceContext.newPage(),resourceErrors=[];
   resourcePage.setDefaultTimeout(10000);resourcePage.on('pageerror',error=>resourceErrors.push(error.message));
@@ -295,7 +327,7 @@ async function run(){
   const before=await resourcePage.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')).state);
   await resourcePage.locator('#resourceGather').click();
   const after=await resourcePage.evaluate(()=>JSON.parse(localStorage.getItem('ironCrownSave')));
-  assert.equal(after.version,13);assert.equal(after.state.resourceStock['kingsbridge-fish'],9);assert.equal(after.state.rawMaterials.fish,3);
+  assert.equal(after.version,14);assert.equal(after.state.resourceStock['kingsbridge-fish'],9);assert.equal(after.state.rawMaterials.fish,3);
   assert.ok(Math.abs((after.state.day*1440+after.state.minutes)-(before.day*1440+before.minutes)-60)<0.001);
   await resourcePage.reload({waitUntil:'load'});
   await fishMarker.focus();

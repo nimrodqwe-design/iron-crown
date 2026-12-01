@@ -1,4 +1,4 @@
-const CACHE_NAME = "iron-crown-shell-v25";
+const CACHE_NAME = "iron-crown-shell-v26";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -21,6 +21,7 @@ const APP_SHELL = [
   "./js/battle/battle-view.js",
   "./js/core/campaign-time.js",
   "./js/core/campaign-resources.js",
+  "./js/core/campaign-objectives.js",
   "./js/core/state.js",
   "./js/core/save.js",
   "./js/engine/event-bus.js",

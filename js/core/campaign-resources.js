@@ -138,5 +138,41 @@ function transfer(options){
  }
  return {ok:true,settlementId:ready.settlementId,material:ready.material,label:ready.label,direction:ready.direction,amount:ready.amount,carried:state.rawMaterials[ready.material],stored:store[ready.material],storehouseTotal:ready.direction==='deposit'?ready.stored+ready.amount:ready.stored-ready.amount,day:state.day,minutes:state.minutes,minutesSpent:TRANSFER_MINUTES};
 }
-root.IronCrownCampaignResources=Object.freeze({MATERIALS,STOCK_BY_AVAILABILITY,CAPACITY,BATCH_SIZE,GATHER_MINUTES,MAX_DISTANCE,STOREHOUSE_CAPACITY,TRANSFER_LIMIT,TRANSFER_MINUTES,createInitialState,restore,snapshot,inspect,gather,inspectStorehouse,inspectTransfer,transfer});
+function inspectStorehouseConsumption(options){
+ options=options||{};
+ const base=inspectStorehouse(options);
+ if(!base.ok)return Object.assign({},base,{canConsume:false});
+ const costs=options.costs;
+ if(!costs||typeof costs!=='object'||Array.isArray(costs))return Object.assign({},base,{canConsume:false,reason:'A valid material cost is required.'});
+ const entries=Object.keys(costs);
+ if(!entries.length)return Object.assign({},base,{canConsume:false,reason:'At least one material is required.'});
+ const minutes=options.minutes;
+ if(!Number.isInteger(minutes)||minutes<1||minutes>1440)return Object.assign({},base,{canConsume:false,reason:'The campaign-time cost is invalid.'});
+ const store=options.state.settlementStores[base.settlementId],normalized={};
+ for(const material of entries){
+  const amount=costs[material];
+  if(!Object.prototype.hasOwnProperty.call(MATERIALS,material)||!Number.isInteger(amount)||amount<1||amount>STOREHOUSE_CAPACITY)
+   return Object.assign({},base,{canConsume:false,reason:'The material cost is invalid.'});
+  const available=quantity(store[material],STOREHOUSE_CAPACITY);
+  if(available<amount)return Object.assign({},base,{canConsume:false,reason:'The storehouse needs '+amount+' '+MATERIALS[material]+'; only '+available+' available.',material,required:amount,available});
+  normalized[material]=amount;
+ }
+ return Object.assign({},base,{canConsume:true,costs:normalized,minutes,reason:'Ready to consume the required stored materials.'});
+}
+function consumeStorehouse(options){
+ options=options||{};
+ const ready=inspectStorehouseConsumption(options);
+ if(!ready.canConsume)return {ok:false,reason:ready.reason};
+ if(typeof options.advanceTime!=='function')return {ok:false,reason:'Campaign time service is unavailable.'};
+ let elapsed;
+ try{elapsed=options.advanceTime(ready.minutes)}catch(_){return {ok:false,reason:'Campaign time could not advance.'}}
+ if(!elapsed||elapsed.ok!==true)return {ok:false,reason:elapsed&&elapsed.reason?elapsed.reason:'Campaign time could not advance.'};
+ const store=options.state.settlementStores[ready.settlementId],remaining={};
+ Object.keys(ready.costs).forEach(material=>{
+  store[material]-=ready.costs[material];
+  remaining[material]=store[material];
+ });
+ return {ok:true,settlementId:ready.settlementId,costs:Object.assign({},ready.costs),remaining,day:options.state.day,minutes:options.state.minutes,minutesSpent:ready.minutes};
+}
+root.IronCrownCampaignResources=Object.freeze({MATERIALS,STOCK_BY_AVAILABILITY,CAPACITY,BATCH_SIZE,GATHER_MINUTES,MAX_DISTANCE,STOREHOUSE_CAPACITY,TRANSFER_LIMIT,TRANSFER_MINUTES,createInitialState,restore,snapshot,inspect,gather,inspectStorehouse,inspectTransfer,transfer,inspectStorehouseConsumption,consumeStorehouse});
 })(window);

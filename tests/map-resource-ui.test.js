@@ -37,7 +37,7 @@ assert.match(game,/IronCrownParty\.create/);
 assert.match(game,/resourcePanelClose'\)\.focus\(\)/);
 assert.match(css,/\.resource-panel\.open/);
 assert.match(css,/@media\(max-width:620px\).*resource-panel/s);
-assert.match(sw,/iron-crown-shell-v25/);
+assert.match(sw,/iron-crown-shell-v26/);
 assert.match(sw,/\.\/styles\/battle\.css/);
 assert.match(sw,/\.\/js\/battle\/battle-view\.js/);
 assert.match(html,/id="battleOverlay"/);
@@ -65,5 +65,5 @@ assert.deepEqual(layerPositions.slice().sort((a,b)=>a-b),layerPositions,'map lay
 assert.match(css,/\.legend\{display:flex;flex-wrap:nowrap/,'the legend remains available on narrow screens');
 assert.match(css,/overflow-x:auto/,'the narrow-screen legend can scroll horizontally');
 assert.match(css,/touch-action:pan-x/,'the narrow-screen legend supports touch scrolling');
-assert.match(sw,/iron-crown-shell-v25/,'the map shell cache is refreshed with the UI change');
+assert.match(sw,/iron-crown-shell-v26/,'the map shell cache is refreshed with the UI change');
 console.log('map resource UI contract checks passed');
