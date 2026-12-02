@@ -8,7 +8,7 @@
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111b16;color:#f3ead5;font:16px system-ui,sans-serif}
 main{box-sizing:border-box;width:min(92vw,430px);padding:20px;border:1px solid #59654e;border-radius:14px;background:#17231d}
 h1{margin:0 0 6px;font-size:1.5rem}.level-name{margin:0 0 8px;color:#e8d7a8;font-size:1.05rem}p{color:#c8c2ae}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:18px 0}
+.grid{display:grid;grid-template-rows:repeat(5,auto);gap:5px;margin:18px 0}.grid-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .grid:focus-visible{outline:3px solid #e8c76b;outline-offset:4px}
 .cell{aspect-ratio:1;display:grid;place-items:center;border-radius:7px;background:#243127;font-size:1.4rem;cursor:pointer;touch-action:manipulation}
 .player{outline:3px solid #e8c76b}.goal{background:#30452f}.trap{background:#40252a}
@@ -74,9 +74,12 @@ function render(){
  const selectedLevelName=api.levelName(state.level);
  if(levelName&&levelName.textContent!==selectedLevelName)levelName.textContent=selectedLevelName;
  grid.replaceChildren();
- for(let y=0;y<api.SIZE;y++)for(let x=0;x<api.SIZE;x++){
-  const cell=document.createElement('div'),kind=api.cellKind(x,y,state.level);
-  cell.className='cell';cell.setAttribute('role','gridcell');cell.setAttribute('data-x',String(x));cell.setAttribute('data-y',String(y));
+ for(let y=0;y<api.SIZE;y++){
+  const row=document.createElement('div');
+  row.className='grid-row';row.setAttribute('role','row');row.setAttribute('aria-rowindex',String(y+1));
+  for(let x=0;x<api.SIZE;x++){
+   const cell=document.createElement('div'),kind=api.cellKind(x,y,state.level);
+   cell.className='cell';cell.setAttribute('role','gridcell');cell.setAttribute('aria-colindex',String(x+1));cell.setAttribute('data-x',String(x));cell.setAttribute('data-y',String(y));
   cell.addEventListener('click',()=>{
    if(state.ended)return;
    const dx=x-state.x,dy=y-state.y;
@@ -88,8 +91,10 @@ function render(){
   if(kind==='trap'){cell.classList.add('trap');cell.textContent='✕'}
   const isPlayer=x===state.x&&y===state.y;
   if(isPlayer){cell.classList.add('player');cell.textContent='🕯';cell.setAttribute('aria-current','location')}
-  cell.setAttribute('aria-label',(isPlayer?'Your position, ':'')+api.cellLabel(x,y,state.level)+', row '+(y+1)+', column '+(x+1));
-  grid.append(cell);
+   cell.setAttribute('aria-label',(isPlayer?'Your position, ':'')+api.cellLabel(x,y,state.level)+', row '+(y+1)+', column '+(x+1));
+   row.append(cell);
+  }
+  grid.append(row);
  }
  status.textContent=message(state);
  lightMeter.value=Math.max(0,Math.min(12,state.light));

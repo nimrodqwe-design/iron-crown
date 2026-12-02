@@ -9,7 +9,7 @@ Navigate four named, deterministic 5×5 ruins with distinct hazard layouts. The 
 Tab to focus the ruin board and use the arrow keys, use the on-screen directional buttons, or tap an adjacent tile. Non-adjacent taps do not consume a move. Restart ruin resets the current layout; Try again appears after a failed run; Next ruin appears after the first three escapes; the fourth escape announces expedition completion and offers Replay expedition, which starts again at the first layout. Arrow-key movement does not intercept keys while a button or text-entry control has focus.
 
 ## Accessibility and architecture
-- The board exposes grid and cell semantics with spoken cell labels, can receive keyboard focus, advertises arrow-key shortcuts and displays a visible focus outline.
+- The board exposes the required grid → row → gridcell hierarchy with one-based row/column indexes and spoken cell labels. It can receive keyboard focus, advertises arrow-key shortcuts and displays a visible focus outline.
 - The current player position is marked for assistive technology.
 - Adjacent tiles can be tapped directly; non-adjacent taps are rejected without spending lantern light.
 - Movement controls disable after the run ends; restart remains available.

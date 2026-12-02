@@ -117,3 +117,14 @@
 
 - Corrected the README interaction-test description from a three-level wraparound to the implemented four-level fourth-to-first wraparound. The earlier README update fixed the route count but left this older phrase behind.
 - Documentation only; no runtime or progress-state changes. The existing side-game CI workflow reruns all deterministic and Chromium checks on the PR.
+
+
+## 2 December 2026 — semantic board rows
+
+- **Branch:** `sidegame/lantern-grid-row-semantics-2026-12-02`, targeting the isolated `sidegame/lantern-run` branch.
+- **Finding:** The board declared `role="grid"` but rendered 25 direct `gridcell` children. ARIA grid structure requires row containers between the grid and its cells; the previous markup exposed an incomplete accessibility hierarchy to assistive technology.
+- **Change:** Render five `role="row"` containers, each with five `role="gridcell"` children. Rows expose one-based `aria-rowindex`; cells expose one-based `aria-colindex`. CSS now lays out each row independently while preserving the 5×5 visual board, cell selectors, movement rules and touch targets.
+- **Regression coverage:** The fake-DOM interaction test checks five rows and five cells per row. The UI contract checks parent/child roles and indexes. Real Chromium checks the rendered row hierarchy and column indexes before exercising the existing keyboard, touch, scoring, persistence, completion and replay paths.
+- **Compatibility:** No game-state rules, trap coordinates, score formula, storage key/schema or runtime dependencies changed.
+- **Validation:** Awaiting PR-head and post-merge Lantern Run workflows. No physical Android test is claimed.
+- **Next:** Keep the four layouts stable; prioritize physical-device feedback when hardware is available.

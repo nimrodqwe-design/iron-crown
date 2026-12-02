@@ -60,11 +60,13 @@ context.LanternRunState=game;
 context.LanternRunProgress=progressApi;
 vm.createContext(context);
 vm.runInContext(inline[0],context,{filename:'lantern-run-ui.js'});
-const cell=(x,y)=>grid.children[y*game.SIZE+x];
-const playerAt=(x,y)=>grid.children.findIndex(node=>node.className.split(' ').includes('player'))===y*game.SIZE+x;
+const cell=(x,y)=>grid.children[y].children[x];
+const playerAt=(x,y)=>cell(x,y).className.split(' ').includes('player');
 const button=direction=>movement.find(item=>item.dataset.move===direction);
 
-assert.equal(grid.children.length,25,'initial board renders all 25 cells');
+assert.equal(grid.children.length,5,'the board exposes five semantic rows');
+assert.ok(grid.children.every((row,index)=>row.getAttribute('role')==='row'&&row.getAttribute('aria-rowindex')===String(index+1)&&row.children.length===5),'each row exposes five grid cells and a one-based row index');
+assert.equal(cell(4,0).getAttribute('aria-colindex'),'5','cells expose one-based column indexes');
 assert.equal(playerAt(0,4),true,'player starts in the lower-left cell');
 assert.equal(status.textContent,'Ruin 1 · Lantern light: 12.');
 assert.equal(levelName.textContent,'Broken Nave','the first ruin name is visible at the start');

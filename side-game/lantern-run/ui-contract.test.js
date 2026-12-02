@@ -5,6 +5,11 @@ assert.match(html,/id="levelName"/,'the current ruin name must have a visible he
 assert.match(html,/api\.levelName\(state\.level\)/,'the UI must read the current ruin name from the state module');
 assert.match(html,/levelName\.textContent!==selectedLevelName/,'the ruin heading updates only when progression changes levels');
 assert.match(html,/role="grid"/,'board must expose grid semantics');
+assert.match(html,/row\.setAttribute\('role','row'\)/,'grid cells must be grouped in semantic rows');
+assert.match(html,/row\.setAttribute\('aria-rowindex',String\(y\+1\)\)/,'each grid row exposes its one-based row index');
+assert.match(html,/cell\.setAttribute\('aria-colindex',String\(x\+1\)\)/,'each grid cell exposes its one-based column index');
+assert.match(html,/row\.append\(cell\)/,'grid cells are children of their semantic row');
+assert.match(html,/grid\.append\(row\)/,'semantic rows are children of the grid');
 assert.match(html,/id="grid"[^>]*tabindex="0"/,'board itself must be keyboard focusable');
 assert.match(html,/aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"/,'board must advertise arrow-key shortcuts');
 assert.match(html,/\.grid:focus-visible/,'keyboard focus must remain visible');
