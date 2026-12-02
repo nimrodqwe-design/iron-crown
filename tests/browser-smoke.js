@@ -43,6 +43,10 @@ async function run(){
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(value=>{if(!sessionStorage.getItem('ironCrownBrowserSeeded')){localStorage.setItem('ironCrownSave',value);sessionStorage.setItem('ironCrownBrowserSeeded','1')}},JSON.stringify(seed));
   await page.goto(url,{waitUntil:'load'});
+  const viewportContent=await page.locator('meta[name="viewport"]').getAttribute('content');
+  assert.match(viewportContent,/width=device-width/,'the campaign viewport follows the device width');
+  assert.doesNotMatch(viewportContent,/maximum-scale\s*=\s*1/i,'mobile zoom is not capped');
+  assert.doesNotMatch(viewportContent,/user-scalable\s*=\s*no/i,'user zoom remains available');
   await page.locator('.settlement[aria-label="Kingsbridge"]').waitFor();
   const legend=page.locator('.legend');
   assert.equal(await legend.getAttribute('role'),'group','the map legend is exposed as a named group');
