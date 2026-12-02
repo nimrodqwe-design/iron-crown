@@ -11,6 +11,6 @@ assert.match(game,/function trainCompanions\(\)/);
 assert.match(game,/campaignTraining\.train\(\)/);
 assert.match(game,/campaignTraining=window\.IronCrownCampaignTraining\.create/);
 assert.match(game,/\$\('trainCompanions'\)\.onclick=trainCompanions/);
-assert.match(shell,/iron-crown-shell-v26/);
+assert.match(shell,/iron-crown-shell-v27/);
 assert.match(shell,/\.\/js\/characters\/campaign-training\.js/);
 console.log('campaign camp-training UI integration contract passed');
