@@ -38,6 +38,14 @@ async function run(){
   await page.goto(url,{waitUntil:'load'});
   await page.locator('.cell').first().waitFor();
   assert.equal(await page.locator('.cell').count(),25,'the browser renders the complete 5×5 board');
+  const rows=page.locator('#grid > [role="row"]');
+  assert.equal(await rows.count(),5,'the accessible grid contains five row elements');
+  for(let index=0;index<5;index++){
+   const row=rows.nth(index);
+   assert.equal(await row.getAttribute('aria-rowindex'),String(index+1),'each row has its one-based index');
+   assert.equal(await row.locator('[role="gridcell"]').count(),5,'each row contains five grid cells');
+  }
+  assert.equal(await page.locator('.cell').first().getAttribute('aria-colindex'),'1','grid cells expose their one-based column index');
   assert.equal(await page.locator('#lightValue').textContent(),'12 / 12');
   assert.equal(await page.locator('#moveCount').textContent(),'Moves: 0');
   assert.equal(await page.locator('#levelName').textContent(),'Broken Nave','the current ruin name is visible');
