@@ -768,3 +768,31 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - feature/campaign-settlement-storehouses-2026-11-29: 21 ahead / 32 behind across 18 files, overlapping the resource service, save, state, settlement UI, PWA shell and tests now integrated through PR #66 and the v14 objective work.
 - fix/camp-recovery-for-companions-rebased: 8 ahead / 98 behind across 7 files; feature/campaign-live-casualty-browser-2026-11-28: 7 ahead / 35 behind across 4 files. The current mainline has the casualty/recovery browser test from PR #62.
 - These branches remain preserved as historical snapshots. Their changes overlap newer authoritative contracts and should not be wholesale merged or force-updated; recover only a specific still-missing behaviour with a fresh, narrowly scoped branch and tests.
+
+
+### 2 Dec 2026 — mobile zoom and board accessibility hand-off
+
+#### Track A — Iron Crown
+
+- **Starting baseline:** `main` at `0820bf361eb79cefeed0a80098fb13985ea11276`. Inspected current repository metadata, all open PRs (none at start), Issues #5/#7 and their latest comments, recent commits, coordination contract, main tree, and the relevant map, campaign-objective, resource and test modules.
+- **PR #77 merged:** `fix(a11y): preserve mobile zoom on the campaign map` merged to `main` as `a323602f9771670568a307f39e681c5bee7e2b40`.
+- **Finding/change:** The campaign viewport previously set `maximum-scale=1,user-scalable=no`, preventing users from pinch-zooming on mobile. The viewport now retains `width=device-width,initial-scale=1` without disabling or capping user zoom. This is an accessibility-only change; campaign state and save schema remain v14.
+- **PWA/tests:** Service-worker shell cache advanced v26→v27. Updated the known cache-contract assertions in battle-view, campaign-payment UI, campaign-training UI and map-resource UI tests. Added static assertions and real Chromium checks that the viewport metadata does not disable/cap zoom.
+- **Validation:** PR workflow `46846268379` passed. Post-merge main JavaScript/Node/Chromium workflow `46846553310` passed. GitHub Pages deployment `46846553037` succeeded for main commit `a323602f9771670568a307f39e681c5bee7e2b40`. Issue #5 received the v27 accessibility and deployment update.
+- **Remaining:** physical Android testing and cold browser-restart/offline cache recovery after v27 remain unverified. Full desktop/narrow-screen settlement/resource panel review remains part of Issue #5. Issue #7 was inspected but no loyalty producers were added; protection/promises/unpaid wages/tactical events still require real gameplay commit points.
+
+#### Track B — Lantern Run
+
+- **Isolation:** Side game remains in `side-game/lantern-run/` on the dedicated `sidegame/lantern-run` branch; no side-game files were merged into Iron Crown `main`.
+- **PR #78 merged:** `fix(a11y): expose Lantern Run board rows to assistive technology` merged into `sidegame/lantern-run` as `74fd4335574640e335d35164abd701faf77ef2aa`; the validation hand-off was then recorded in the side-game development log at `2999bf70e97bcd9afbe7397a7a733e2769fd8f78`.
+- **Finding/change:** The board declared `role="grid"` but previously rendered 25 direct `gridcell` children. It now renders five `role="row"` containers with five `role="gridcell"` children each; rows expose one-based `aria-rowindex`, cells expose one-based `aria-colindex`. CSS preserves the 5×5 layout and cell selectors.
+- **Regression coverage:** UI contract and fake-DOM interaction tests verify the hierarchy and indexes. Real Chromium checks five rows/five cells per row and then runs the existing keyboard, touch, four-route progression, scoring, storage/reload, completion and replay path.
+- **Validation:** Exact PR-head push workflow `46846460361` passed all deterministic, progress, UI-contract, storage-fallback, fake-DOM and real Chromium stages. Post-merge side-game workflow `46846839088` passed, and the follow-up development-log commit workflow `46847063287` also passed the full suite. The duplicate PR-triggered workflow `46846482302` remained in progress at final poll, but the same PR-head SHA passed the full push workflow and the merged commit passed the post-merge workflow. An intermediate push at the initial HTML-only commit failed while the UI harness still expected flat cells; the dependent tests were updated and final head validation passed. No physical Android test is claimed.
+- **Compatibility:** No trap layout, move rules, hint behaviour, score formula, progress key/schema or runtime dependency changed.
+
+#### Branch reconciliation and next priorities
+
+- At session start, no PRs were open. PR #77 is merged to main; PR #78 is merged only to the side-game branch. The documentation PR for this hand-off is separate.
+- Historical feature branches remain preserved. Current comparisons against main: map-marker-hierarchy 10 ahead / 32 behind; Kingsbridge provisioning branch 0 ahead / 5 behind; settlement-storehouse branch 21 ahead / 36 behind; campaign-battle-outcomes 24 ahead / 104 behind; battle-core 12 ahead / 116 behind. These older branches overlap current UI, save, resource and battle contracts; no wholesale merge or force-update is safe.
+- **Next Iron Crown priority:** finish Issue #5's desktop/narrow settlement and resource panel acceptance, then physical Android and cold offline/restart validation after v27. Continue the connected campaign loop only where a real action and authoritative state contract exist; keep save v14 and the single resource writer.
+- **Next Lantern Run priority:** keep four ruins stable, recheck post-merge workflow `46846839088`, and prioritize physical-device touch/keyboard feedback when hardware is available. Do not add another mechanic before observed usability needs.
