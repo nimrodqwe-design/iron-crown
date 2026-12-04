@@ -807,3 +807,14 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - **Next critical action — Track A:** inspect the exact settlement activities/resource panels and map CSS/tests in a checkout-capable environment; add focused desktop and narrow-viewport Chromium coverage for issue #5's remaining layout criteria, then only merge after executable checks and artifact review. Do not fabricate loyalty producers.
 - **Next critical action — Track B:** acquire physical Android/screen-reader validation or continue with targeted browser accessibility regressions; avoid content expansion without observed usability evidence.
 - **This hand-off is documentation-only; no feature commit, PR or test result is claimed.**
+
+
+### 4 Dec 2026 — repository audit and execution boundary
+
+- **Baseline verified:** `main` remains at `c8712fb904caa1c6d28fd231ae8f89d68109f497`; comparison reports no commits ahead of that baseline. PR #80 remains open, draft, mergeable, documentation-only, with no comments. No newer mainline changes were observed.
+- **Issues re-read:** #5 still has explicit unchecked map/region presentation, desktop/narrow panel layout, physical Android and cold restart/offline-after-v26 criteria. #7 correctly defers loyalty producers until real gameplay actions exist; no synthetic producer is justified.
+- **Branch audit:** main and `sidegame/lantern-run` are present alongside historical feature branches. Campaign battle/outcome, storehouse, travel, and map branches overlap integrated shared contracts; preserve rather than force-merge. Sidegame historical accessibility/hint branches are retained; no overlapping proposal was merged.
+- **Work decision:** no runtime/gameplay edit was made. GitHub source/contents and metadata APIs are available, but this run has no checkout-backed runner for executing the repository's Node/Playwright tests or conducting full multi-file patch validation. Avoid treating previous CI results as fresh tests. This is a documented blocker, not a claim of code progress.
+- **Track A next:** obtain checkout/test capability, then target Issue #5 remaining acceptance checks (settlement activity/resource panels at narrow and desktop sizes, marker overlap/interaction, cold offline restart after cache v26). The latest authoritative Issue #5 says v26, while older hand-offs mention v27; reconcile cache version against current `sw.js` before tests.
+- **Track B next:** keep four ruin maps and game rules frozen; use browser/screen-reader/device testing to find an observable accessibility or touch defect before extending mechanics. Physical Android remains unavailable here.
+- **Checks performed this run:** GitHub read-only inspection of coordination doc, README/foundation, main ref comparison, branches, PR search, issues #5/#7 and sidegame tree/source. No Node, Chromium, Android, offline-runtime or Pages deployment check was run.
