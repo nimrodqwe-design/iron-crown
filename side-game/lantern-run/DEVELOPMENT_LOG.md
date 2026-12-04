@@ -128,3 +128,12 @@
 - **Compatibility:** No game-state rules, trap coordinates, score formula, storage key/schema or runtime dependencies changed.
 - **Validation:** Exact PR-head push workflow `46846460361` passed all deterministic, progress, UI-contract, storage-fallback, fake-DOM and real Chromium stages. Post-merge isolated-branch workflow `46846839088` also passed. The duplicate PR-triggered workflow `46846482302` remained in progress, but the same head SHA passed the full push workflow and the merged commit passed the post-merge workflow. No physical Android test is claimed.
 - **Next:** Keep the four layouts stable; prioritize physical-device feedback when hardware is available.
+
+
+## 4 December 2026 — baseline re-audit / no unverified gameplay changes
+
+- Re-read the isolated `sidegame/lantern-run` tree, current HTML interaction layer, deterministic state module, progress persistence module, and prior development log. The four-ruin route, adjacent-tile tap movement, hint score penalty, personal/expedition records, completion/replay, and semantic grid rows remain the current documented baseline.
+- Current HTML says a hint costs 100 score (does not consume light); `game-state.js` increments `hintsUsed` and score subtracts 100 per hint. Progress persistence remains version 1 with a four-entry best-score array and guarded localStorage fallback.
+- No code change was made: the available connector did not provide a checkout-backed Node/Playwright runner to validate a new UI/gameplay patch. Physical Android and real screen-reader testing are still outstanding. Avoid adding a fifth ruin or changing scoring absent evidence.
+- Next: when executable validation is available, prioritize a regression for keyboard movement focus behavior and visible status announcements, followed by physical-device validation. Keep state and progress contracts unchanged.
+- Checks actually performed: source/tree read through GitHub APIs only; no game tests or browser/device checks executed in this run.
