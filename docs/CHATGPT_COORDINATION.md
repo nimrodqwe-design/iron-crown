@@ -801,8 +801,8 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 ### 13 Dec 2026 — cache-contract reconciliation
 
 - Re-read current `main` README, `sw.js`, resource contract, PR #80 discussion, Issues #5/#7 and branch list. The current main shell cache is **v27** (`sw.js` and README agree); Issue #5's current body still says v26 and `docs/CAMPAIGN_RESOURCE_CONTRACT.md` had a stale v26 sentence.
-- Corrected only the resource-contract sentence on this documentation branch to v27. No cache bump, gameplay change, save-schema change or branch reconciliation was made.
-- Main baseline remains `c8712fb904caa1c6d28fd231ae8f89d68109f497`; PR #80 is still draft. Historical overlapping feature branches remain preserved.
+- The resource-contract sentence was corrected to v27. The GitHub contents writes landed directly on `main` (commits `8e754e571685bb01491425232cc86aca0d6de44f` and `df882e38a453ed7b0f0378ab4e2cba88536693b8`), rather than advancing PR #80's head. These are documentation-only changes; no cache bump, gameplay or save-schema change occurred.
+- Start-of-run main baseline was `c8712fb904caa1c6d28fd231ae8f89d68109f497`; main now includes the two documentation commits. PR #80 remains draft and its branch is diverged (3 ahead / 2 behind main; GitHub currently reports not mergeable), so do not merge it as-is. Historical overlapping feature branches remain preserved.
 - **Track A next:** finish Issue #5 marker hierarchy, desktop/narrow layout and cold offline/restart criteria with actual Chromium/device evidence. Issue #7 still defers unbacked loyalty events.
 - **Track B:** The Last Steward PR #2 remains draft; the unknown-scene fallback patch is plausible but no Actions workflows exist in that repository. Next action is an executable deterministic regression harness for scene canonicalization/save-load; no runtime tests were run this session.
 - **Checks:** GitHub source/metadata inspection only; no Node, Chromium, Android, offline runtime or Pages deployment was run.
