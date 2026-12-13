@@ -44,7 +44,7 @@ The existing settlement activities panel exposes a compact storehouse section on
 
 ## Save v14
 
-Save v14 persists resourceStock, rawMaterials, settlementStores and the bounded completedCampaignObjectives list. Version 13 saves retain their existing resource and storehouse quantities and receive an empty objective-completion list; v12 and older saves also receive the existing known-town/castle store migration while preserving carried materials and the rest of the campaign state. Load drops unknown settlements/materials, excludes villages, clamps carried quantities to 0–99, enforces the 120-unit aggregate store capacity in stable material-key order and sanitises objective IDs. Newer saves remain untouched. The service-worker shell cache is v26 and includes campaign-objectives.js.
+Save v14 persists resourceStock, rawMaterials, settlementStores and the bounded completedCampaignObjectives list. Version 13 saves retain their existing resource and storehouse quantities and receive an empty objective-completion list; v12 and older saves also receive the existing known-town/castle store migration while preserving carried materials and the rest of the campaign state. Load drops unknown settlements/materials, excludes villages, clamps carried quantities to 0–99, enforces the 120-unit aggregate store capacity in stable material-key order and sanitises objective IDs. Newer saves remain untouched. The service-worker shell cache is v27 and includes campaign-objectives.js (current value verified in sw.js and README on main, 13 Dec 2026).
 
 ## Validation
 
