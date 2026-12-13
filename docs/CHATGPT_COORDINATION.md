@@ -796,3 +796,13 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - Historical feature branches remain preserved. Current comparisons against main: map-marker-hierarchy 10 ahead / 32 behind; Kingsbridge provisioning branch 0 ahead / 5 behind; settlement-storehouse branch 21 ahead / 36 behind; campaign-battle-outcomes 24 ahead / 104 behind; battle-core 12 ahead / 116 behind. These older branches overlap current UI, save, resource and battle contracts; no wholesale merge or force-update is safe.
 - **Next Iron Crown priority:** finish Issue #5's desktop/narrow settlement and resource panel acceptance, then physical Android and cold offline/restart validation after v27. Continue the connected campaign loop only where a real action and authoritative state contract exist; keep save v14 and the single resource writer.
 - **Next Lantern Run priority:** keep four ruins stable, recheck post-merge workflow `46846839088`, and prioritize physical-device touch/keyboard feedback when hardware is available. Do not add another mechanic before observed usability needs.
+
+
+### 13 Dec 2026 — cache-contract reconciliation
+
+- Re-read current `main` README, `sw.js`, resource contract, PR #80 discussion, Issues #5/#7 and branch list. The current main shell cache is **v27** (`sw.js` and README agree); Issue #5's current body still says v26 and `docs/CAMPAIGN_RESOURCE_CONTRACT.md` had a stale v26 sentence.
+- Corrected only the resource-contract sentence on this documentation branch to v27. No cache bump, gameplay change, save-schema change or branch reconciliation was made.
+- Main baseline remains `c8712fb904caa1c6d28fd231ae8f89d68109f497`; PR #80 is still draft. Historical overlapping feature branches remain preserved.
+- **Track A next:** finish Issue #5 marker hierarchy, desktop/narrow layout and cold offline/restart criteria with actual Chromium/device evidence. Issue #7 still defers unbacked loyalty events.
+- **Track B:** The Last Steward PR #2 remains draft; the unknown-scene fallback patch is plausible but no Actions workflows exist in that repository. Next action is an executable deterministic regression harness for scene canonicalization/save-load; no runtime tests were run this session.
+- **Checks:** GitHub source/metadata inspection only; no Node, Chromium, Android, offline runtime or Pages deployment was run.
