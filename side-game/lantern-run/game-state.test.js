@@ -50,6 +50,12 @@ assert.equal(game.hint({...game.initial(),light:1}),null,'no hint is shown when 
 assert.equal(game.hint({...game.initial(),ended:true,outcome:'trapped'}),null,'ended runs do not offer hints');
 const frozen=game.move(s,'left');assert.deepStrictEqual(frozen,s,'ended games must be stable');
 const invalidState=game.initial();
+const exhaustedState={...game.initial(),light:0};
+assert.strictEqual(game.move(exhaustedState,'right'),exhaustedState,'exhausted runs must not accept another move');
+const negativeLightState={...game.initial(),light:-1};
+assert.strictEqual(game.move(negativeLightState,'right'),negativeLightState,'negative-light states fail closed');
+const outsideBoardState={...game.initial(),x:-1};
+assert.strictEqual(game.move(outsideBoardState,'right'),outsideBoardState,'out-of-board positions must not be normalized by movement');
 assert.strictEqual(game.move(invalidState,'invalid'),invalidState,'invalid directions must preserve state');
 assert.equal(game.initial(99).level,0,'invalid level indexes fall back safely');
 const hintStart=game.initial(0);

@@ -137,3 +137,14 @@
 - No code change was made: the available connector did not provide a checkout-backed Node/Playwright runner to validate a new UI/gameplay patch. Physical Android and real screen-reader testing are still outstanding. Avoid adding a fifth ruin or changing scoring absent evidence.
 - Next: when executable validation is available, prioritize a regression for keyboard movement focus behavior and visible status announcements, followed by physical-device validation. Keep state and progress contracts unchanged.
 - Checks actually performed: source/tree read through GitHub APIs only; no game tests or browser/device checks executed in this run.
+
+
+## 17 December 2026 — fail-closed movement guards
+
+- **Branch:** `sidegame/lantern-run-state-guards-2026-12-17`, based on isolated `sidegame/lantern-run` at `c027c7899b556991633e6af71ebc86bda736252f`.
+- **Finding:** `move()` rejected non-finite light and invalid directions, but it still accepted a non-ended state with zero/negative light and coordinates outside the 5×5 board. Such states should not be advanced by the movement API; the hint API already rejects exhausted or out-of-board states.
+- **Change:** Movement now returns the original state unchanged when light is exhausted or coordinates are outside the board. Normal in-board movement and all four deterministic routes are unchanged.
+- **Regression coverage added:** zero light, negative light and out-of-board position each reject movement by object identity (no mutation/no move).
+- **Files:** `game-state.js`, `game-state.test.js`, this log.
+- **Validation:** Source and test changes committed through GitHub Contents API. No local Node/Playwright execution performed. The branch workflow is configured for push to `sidegame/**` and pull requests into `sidegame/lantern-run`; awaiting its CI result.
+- **Next:** require the complete deterministic + Chromium suite to pass before merging. Keep puzzle layouts, score formula and progress schema unchanged; physical Android and real screen-reader checks remain outstanding.
