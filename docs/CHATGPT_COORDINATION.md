@@ -833,3 +833,29 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - V8 structural assertions against the PR branch source — 6/6 passed.
 - No physical Android, browser playthrough, offline restart or Iron Crown runtime test performed.
 - Next Iron Crown priority: finish Issue #5 release acceptance; next Last Steward priority: save/load and malformed-save regression coverage.
+
+
+### 17 Dec 2026 — post-merge audit and side-game hardening
+
+#### Track A — Iron Crown
+
+- PR #81 (documentation-only reconciliation) passed GitHub Actions JavaScript checks and was squash-merged to `main` as `5ce2c2cf513ae6d6bc836f03885aa3d11fdded00`. Post-merge workflow runs `50013815023` and `50013814923` were both observed completed successfully.
+- Re-read the current coordination contract, main source, branch/PR/issue inventory and Issues #5/#7. The campaign battle vertical slice is already integrated on main: `js/characters/campaign-battle.js` owns campaign encounter start/result/replay handling; `js/game.js` creates the campaign battle controller and battle view, starts it from hostile roaming-party encounters, checkpoints active battles, restores checkpoints on load, and updates campaign UI on completion.
+- The battle result adapter verifies the pending battle ID and exact named participant IDs, applies troop survivors from the simulation's total survivor breakdown (fielded survivors plus untouched reserves), applies named-character outcomes, records resolved battle IDs (bounded to 200), and saves before clearing the pending encounter. Existing regression files include `tests/battle-simulation.test.js`, `tests/campaign-battle.test.js`, and `tests/campaign-battle-casualty.test.js`.
+- Do not create a second campaign battle adapter. Next code review should concentrate on end-to-end encounter entry/return, reserve arithmetic, result replay and save/reload using the existing adapter and tests.
+- Issue #5 remains the release-critical open item: marker hierarchy/route landmarks, desktop and narrow layout acceptance for map/resource/settlement panels, physical Android validation, and cold restart/offline recovery after shell cache v27. Issue #7 remains gated on real gameplay actions for additional loyalty events; do not add synthetic producers.
+- No Iron Crown gameplay source was changed in this run. No local Node, Chromium, physical Android or cold-offline test was run.
+
+#### Track B — Lantern Run (isolated side-game branch)
+
+- Correct project identity: Lantern Run is the autonomous side game in `side-game/lantern-run/`, isolated on `sidegame/lantern-run` and its feature branches. The Last Steward is a separate narrative project, not this scheduled side-game track.
+- Audited the side-game README, development log, state/progress modules, deterministic tests, storage fallback harness, and dedicated workflow. Four fixed 5×5 ruins, scoring, hints, records, keyboard/touch UI, semantic grid rows and real Chromium CI are already present; no new mechanic was warranted.
+- Found a narrow state-contract inconsistency: `hint()` rejected exhausted-light and out-of-board states, while `move()` still accepted a non-ended state with zero/negative light or invalid coordinates. Movement now fails closed by returning the original state unchanged for exhausted light or out-of-board positions.
+- Added three identity-preserving regressions (zero light, negative light, out-of-board position) and recorded the change in `side-game/lantern-run/DEVELOPMENT_LOG.md`.
+- Branch: `sidegame/lantern-run-state-guards-2026-12-17`. PR #82 targets only `sidegame/lantern-run`, not `main`. Its dedicated deterministic + fake-DOM + Chromium workflow `50014064510` was in progress at hand-off; do not merge until all stages pass.
+- No local Node/Playwright execution or physical Android/screen-reader test was performed. Preserve all four layouts, score formula and progress schema.
+
+#### Next priorities
+
+- **Iron Crown:** complete Issue #5's map/panel release acceptance with browser and device evidence; retain the existing campaign battle adapter and verify its regression suite rather than duplicating it.
+- **Lantern Run:** wait for PR #82's full CI result; merge only if deterministic, UI, storage, fake-DOM and real Chromium stages all pass. Then keep mechanics stable pending physical-device feedback.
