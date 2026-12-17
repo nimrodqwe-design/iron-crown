@@ -806,3 +806,30 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - **Track A next:** finish Issue #5 marker hierarchy, desktop/narrow layout and cold offline/restart criteria with actual Chromium/device evidence. Issue #7 still defers unbacked loyalty events.
 - **Track B:** The Last Steward PR #2 remains draft; the unknown-scene fallback patch is plausible but no Actions workflows exist in that repository. Next action is an executable deterministic regression harness for scene canonicalization/save-load; no runtime tests were run this session.
 - **Checks:** No local/manual Node, Chromium, Android or offline-runtime execution was available. GitHub Actions JavaScript checks passed on commits `8e754e571685bb01491425232cc86aca0d6de44f` and `df882e38a453ed7b0f0378ab4e2cba88536693b8`; Pages deployment succeeded for `df882e38a453ed7b0f0378ab4e2cba88536693b8`. Checks and Pages deployment for latest main commit `4c91d7d718b309804ad4cb8c4e37917a80a66831` were queued at last poll; physical Android/cold offline runtime remain untested.
+
+
+### 16 Dec 2026 — automation reconciliation and side-game regression
+
+#### Track A — Iron Crown
+
+- Re-read this coordination file, current main (c8d3cbcc23180ce95a719ec4f3191ed1e2cb297b), recent commits, branch inventory, open PR/issue collections, PR #80 discussion and Issues #5/#7.
+- PR #80 was a documentation-only snapshot based on c8712fb904caa1c6d28fd231ae8f89d68109f497; compare against current main showed 3 commits ahead / 4 behind and only docs/CHATGPT_COORDINATION.md changed (+36 lines). It was closed as superseded; branch docs/daily-handoff-2026-12-03 is preserved. No gameplay code was deleted or merged.
+- sw.js confirms shell cache iron-crown-shell-v27; Issue #5's stale v26 prose was corrected to v27. Save schema remains v14. Issue #5 remains open for marker/route/region acceptance, desktop/narrow map and panel validation, physical Android and cold browser-restart/offline recovery after v27.
+- Issue #7 remains open. Its existing real producers (discovery, training, daily pay, battle outcomes) are documented; no artificial loyalty producers were added. Add further producers only when the corresponding gameplay action and replay-safe commit point exist.
+- Historical feature branches remain preserved. The large battle, resource, settlement and map snapshots overlap integrated mainline contracts; do not wholesale merge them. The next gameplay vertical slice should use the existing authoritative battle result contract to connect encounter start/return and apply fielded casualties while preserving untouched reserves, but only after a fresh focused branch and tests.
+- No Iron Crown gameplay changes or runtime/device tests were made in this run. Previously observed successful CI and Pages runs are historical, not fresh validation.
+
+#### Track B — The Last Steward
+
+- Current main baseline before this hand-off: 2c16d780b5d68fd7c9c89d3fbc1766f4063295eb. PR #3 branch test/scene-fallback-regression-pr2 was compared against main and contained only the canonical scene fallback correction, its structural test, and a small Node 20 workflow.
+- The initial test regex incorrectly required a leading space before document.querySelectorAll; source inspection found the actual newline had no leading space. Corrected the expression to tolerate whitespace in commit 1fd80efe610fa93c13638672fe93320bbfc6bab7.
+- Added .github/workflows/scene-fallback.yml in commit 20c2a8a0ef162d697d67fea68386dde6a1f84fad. GitHub Actions run 49756123999 completed successfully; job step 'Run scene fallback source-contract checks' passed under Node 20. Six equivalent structural assertions also passed in the available V8 environment. This is source-contract coverage, not a DOM/browser/full-campaign test.
+- PR #3 was marked ready and squash-merged to main as 0242fac39ecde60ea60ae653e007616ece1b6ea0. Duplicate PR #2 was closed as superseded; its branch fix/canonicalize-invalid-scene remains preserved. PR #3's branch remains historical after merge.
+- Next: add behavior-level save/load and malformed-save tests, then validate seven-day progression and all three endings. Do not claim a full campaign playthrough or mobile test.
+
+#### Checks and hand-off
+
+- Verified GitHub Actions run: The Last Steward scene fallback Node 20 workflow 49756123999 — success.
+- V8 structural assertions against the PR branch source — 6/6 passed.
+- No physical Android, browser playthrough, offline restart or Iron Crown runtime test performed.
+- Next Iron Crown priority: finish Issue #5 release acceptance; next Last Steward priority: save/load and malformed-save regression coverage.
