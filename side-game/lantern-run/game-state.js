@@ -32,7 +32,7 @@
   }
   function move(state,dir){
     if(!state||typeof state!=='object'||state.ended)return state;
-    if(!Number.isInteger(state.x)||!Number.isInteger(state.y)||!Number.isFinite(state.light))return state;
+    if(!Number.isInteger(state.x)||!Number.isInteger(state.y)||state.x<0||state.y<0||state.x>=SIZE||state.y>=SIZE||!Number.isFinite(state.light)||state.light<=0)return state;
     const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];
     if(!delta)return state;
     const x=state.x+delta[0],y=state.y+delta[1];
