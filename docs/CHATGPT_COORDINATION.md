@@ -859,3 +859,14 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 
 - **Iron Crown:** complete Issue #5's map/panel release acceptance with browser and device evidence; retain the existing campaign battle adapter and verify its regression suite rather than duplicating it.
 - **Lantern Run:** wait for PR #82's full CI result; merge only if deterministic, UI, storage, fake-DOM and real Chromium stages all pass. Then keep mechanics stable pending physical-device feedback.
+
+
+### 17 Dec 2026 — validation results and merge closure
+
+- **PR #82 — Lantern Run:** dedicated PR-head workflow `50014064510` passed all deterministic state/progress, UI contract, storage fallback, fake-DOM interaction and real Chromium stages. PR #82 was squash-merged into the isolated `sidegame/lantern-run` branch as `00f0371b3013673c3e49b01ddb827812bb5cffcf`; post-merge workflow `50014304224` also passed. The side game now rejects exhausted-light and out-of-board movement states without mutation. No physical Android or real screen-reader test was performed.
+- **PR #83 — coordination hand-off:** merged to `main` as `9fff70dc74b13c7524bf4368bdcc2bbf90211f34`. Full JavaScript/Node and real Chromium workflow `50014173159` passed.
+- **Campaign reserve regression:** PR #84 was superseded after main advanced by the documentation merge; its branch was preserved. Replacement PR #85 was based on current main and added `tests/campaign-battle-reserves.test.js`, exercising 20 campaign foot troops with a 12-unit field cap, eight untouched reserves, total survivor accounting and exactly-once result replay.
+- PR #85 full workflow `50014578253` passed JavaScript syntax, every focused Node test, Playwright installation and the real Chromium campaign smoke test. PR #85 was squash-merged to `main` as `5cc407d4fa5430fd6c52285ec2848cb4b0d7cb0b`.
+- No production campaign code or save schema changed in the reserve test PR. The existing battle adapter remains authoritative; no duplicate integration was added.
+- **Outstanding:** Issue #5 still requires marker/route hierarchy and explicit desktop/narrow map, resource-panel and settlement-panel acceptance, physical Android validation, and cold restart/offline cache recovery after v27. Issue #7 still defers loyalty producers without real successful actions and replay-safe commit points.
+- **Checks not performed:** no local checkout, manual Node execution, physical Android, real screen-reader, or user-device cold-offline test. CI Chromium tests are real browser tests in GitHub Actions, not physical-device tests.
