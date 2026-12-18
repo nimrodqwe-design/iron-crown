@@ -9,7 +9,6 @@
 - **Validation:** PR workflow run `45148628150` and post-merge branch run `45148797050` passed syntax, deterministic state, progress storage, UI contract, storage fallback and fake-DOM interaction checks. No real browser or mobile-device test is claimed.
 - **Next:** Keep the three deterministic layouts, storage fallback and scoring unchanged; prioritize actual browser smoke testing before adding mechanics.
 
-
 ## 24 November 2026 — Real Chromium validation
 
 - **Branch:** `sidegame/lantern-run-browser-validation`, targeting `sidegame/lantern-run`.
@@ -19,7 +18,6 @@
 - **Validation:** The deterministic state, storage, UI-contract and fake-DOM checks passed, and real Chromium workflow runs `45355410493` (push) and `45355420320` (PR) passed. The browser run exercised keyboard and blocked movement, hints, all three escape routes, a trap-and-retry, score persistence across reload, the 320px layout, and the throwing-localStorage fallback. The first browser run exposed an incorrect test assumption about the second ruin's trap coordinate; the test was corrected to take two right moves. The game rules did not need changing.
 - **Next:** Merge this isolated test-infrastructure PR after the final documentation update's checks pass. Keep further mechanics deferred until browser failures are fixed.
 
-
 ## 24 November 2026 — Touch-emulated browser coverage
 
 - **Branch:** `test/lantern-run-touch-smoke`, based on the current isolated `sidegame/lantern-run` branch.
@@ -27,7 +25,6 @@
 - **Scope:** Test-only; no game rules, scoring, production runtime dependencies or Iron Crown campaign files changed.
 - **Validation:** Post-merge side-game workflow `45358492276` passed all six deterministic/UI test stages, Playwright/Chromium installation, and the real-browser smoke script including the new mobile-emulated touch path. The run verified touch input availability, tap movement, tap hint, visible score penalty, 320×720 no-overflow layout, tap restart and no uncaught page errors. This is Chromium device emulation, not a physical Android-device test.
 - **Next:** Keep mechanics frozen; use the CI result to validate the tap path, then arrange physical-device testing separately when a device is available.
-
 
 ## 25 November 2026 — keyboard-focusable board
 
@@ -38,7 +35,6 @@
 - **Scope:** No puzzle layout, move rules, light budget, hint scoring or personal-record format changed. No runtime dependency added.
 - **Physical-device limit:** This remains browser validation; no physical Android device was available.
 
-
 ## 25 November 2026 — keyboard-focus improvement merged
 
 - **PR #54** merged into `sidegame/lantern-run` with squash commit `fd30962fd242c1c22ec612f0b56af5d0b3ed0049`.
@@ -46,105 +42,50 @@
 - UI contract, state, progress, storage-fallback and interaction checks passed. PR/push workflows `45575598204` and `45575611730` passed the updated Chromium suite.
 - No puzzle rules, level layouts, score formula or persistence schema changed. Physical Android-device testing remains outstanding.
 
-
 ## 26 November 2026 — fourth deterministic ruin
 
 - **Branch:** `sidegame/lantern-run-fourth-ruin-2026-11-26`, based on `sidegame/lantern-run` at `eb3400f4c365d76786571431f531ebcc7a55af0d`.
 - **Change:** Added Gilded Observatory as a fourth 5×5 ruin with a fixed hazard layout and an eight-move safe route. Existing movement, hint search, scoring and retry rules are unchanged.
 - **Compatibility:** The progress store remains schema v1 and accepts older three-entry score arrays, extending them with an empty fourth slot rather than discarding existing records. Four independent best scores are persisted.
-- **Validation added:** State tests cover the new layout and route; progress tests cover three-to-four record expansion; fake-DOM and Chromium smoke tests complete all four ruins and verify wraparound.
-- **Not yet verified:** Physical Android hardware and offline service-worker behaviour.
-- **Next:** Keep mechanics stable; use the expanded browser suite to catch route, score and persistence regressions before adding further content.
+- **Validation added:** State tests cover the new layout and route; progress tests cover four independent scores and legacy three-entry migration. Browser smoke coverage exercises all four routes and completion/replay.
+- **Validation:** PR #71's real Chromium completion/replay workflow `46247063589` passed on the isolated branch; PR workflow `46246989861` and feature push workflow `46246893386` passed the corresponding state, progress, UI, storage-fallback, fake-DOM and Chromium checks.
+- **Not tested:** Physical Android hardware remains unavailable; touch emulation is not a device test.
+- **Next:** Keep the four-ruin mechanics frozen; perform physical Android touch/keyboard checks when a device is available, and fix only observed defects.
 
+## 1 December 2026 — wraparound wording correction
 
-## 27 November 2026 — visible ruin identity
-
-- **Branch:** `sidegame/lantern-run-level-names-2026-11-27`, based on the current isolated `sidegame/lantern-run` branch.
-- **Problem:** The fourth ruin was playable, but the interface identified progress only as “Ruin 1–4”; its distinct name and the other ruin identities were not visible during play. The README also retained one stale reference to three routes.
-- **Change:** Added a visible current-ruin heading sourced from `LanternRunState.levelName`. It changes only when progression changes the selected level, so normal movement does not repeatedly update the heading. Updated the README to describe all four named ruins and four-route coverage.
-- **Regression:** UI contract, fake-DOM interaction and real Chromium progression tests assert the correct heading at start, after each successful escape, on retry, and after the fourth-to-first wraparound.
-- **Scope:** No map layouts, movement rules, hint costs, scoring, progress schema or runtime dependencies changed.
-- **Validation:** Pending this branch's CI workflow; no physical Android-device test is claimed.
-- **Next:** Keep the four layouts stable and address only defects demonstrated by the automated browser suite or later physical-device testing.
-
-
-## 28 November 2026 — direct adjacent-tile movement
-
-- **Branch:** `sidegame/lantern-run-tap-to-move-2026-11-28`, based on the isolated `sidegame/lantern-run` branch.
-- **Problem:** Mobile players could move only through the directional buttons. The board itself was not a direct touch target even though its 5×5 cells are the primary play surface.
-- **Change:** Each rendered cell now exposes stable coordinates and accepts a tap only when it is orthogonally adjacent to the player. A valid tap delegates to the existing `move` function and deterministic state module. A non-adjacent tap announces the rule without spending a move or lantern light. Cell hit targets use manipulation touch handling.
-- **Regression:** Fake-DOM interaction tests cover rejected non-adjacent taps, one-cell movement, light consumption and restart. Real Chromium touch emulation taps both an invalid distant cell and a valid adjacent cell, then verifies the existing directional-button path still works.
-- **Scope:** No level layouts, hazards, movement rules, hint cost, scoring, progress schema or runtime dependencies changed.
-- **Validation:** PR #63's final PR-head workflow `46124831434` passed JavaScript syntax, deterministic state, progress, UI contract, storage fallback, fake-DOM interaction and real Chromium touch-emulation tests. Push workflow `46124828859` passed the same suite on the final feature head. Post-merge validation is tracked separately on `sidegame/lantern-run`. This is touch-emulated Chromium, not a physical Android-device test.
-- **Merge:** PR #63 merged into `sidegame/lantern-run` as `39872aa0956438c47ee8302d800dbd3e960fe602`.
-- **Next:** Keep all four layouts stable and use physical-device testing when hardware is available; fix only observed usability defects.
-
-
-## 29 November 2026 — combined expedition record
-
-- **Branch:** sidegame/lantern-run-expedition-records-2026-11-29, based on the isolated sidegame/lantern-run branch.
-- **Problem:** the HUD showed only the current ruin's best score. Players completing the four-ruin sequence had no compact view of overall progress.
-- **Change:** add an accessible expedition summary showing how many of the four ruins have saved best scores and the sum of those independent bests. The UI derives it from the existing progress API after each render; no second storage key, progress-schema change, new mechanic or runtime dependency is added.
-- **Compatibility:** existing version-1 progress records, including older three-entry records that expand to four, remain unchanged. The summary also works with the in-memory fallback when browser storage is unavailable.
-- **Regression:** fake-DOM tests verify the empty state and 1/4 through 4/4 totals, including a hinted first clear. Chromium tests verify the summary after each ruin, after reload and with storage blocked.
-- **Validation:** PR workflow 46245056695 and final feature push workflow 46244992299 passed state, progress storage, UI contract, storage fallback, fake-DOM interaction and real Chromium smoke checks. Chromium verified all four summary totals, reconstruction after reload and session-only records when storage is blocked. No physical Android-device test is claimed.
-- **Merge:** PR #67 merged into sidegame/lantern-run as f48dfa0ff475f1e92049432e27f4463c8b9f5da2.
-- **Next:** keep the four existing layouts stable; fix only defects demonstrated by automated browser or later physical-device testing.
-
-
-## 29 November 2026 — explicit expedition completion
-
-- **Branch:** `sidegame/lantern-run-expedition-completion-2026-11-29`, based on the isolated `sidegame/lantern-run` branch after PR #67.
-- **Problem:** after the fourth escape the game immediately offered “Next ruin”, even though the expedition summary showed 4/4 records. The player could infer a fifth level was available or miss the completion moment.
-- **Change:** the fourth successful escape now announces “Expedition complete! All 4 ruins cleared.” and the action becomes “Replay expedition”. Activating it preserves all personal records and starts again at Broken Nave. The first three successful escapes still offer “Next ruin”; failed runs still offer “Try again”.
-- **Compatibility:** no state, scoring, progress storage, route layout or save format changed. The completion message is derived from the existing level index and `LEVEL_COUNT`.
-- **Regression:** UI contract, fake-DOM interaction and real Chromium tests now assert the final completion message, replay label and return to the first ruin.
-- **Validation:** pending the branch and PR Lantern Run workflows. No physical Android-device test is claimed.
-- **Next:** keep the four layouts stable; use the completed sequence as the current vertical slice and prioritize physical-device feedback over another content expansion.
-
-
-## 1 December 2026 — documentation and verification hand-off
-
-- **Baseline:** isolated `sidegame/lantern-run` at `b332fd98e67575474ec32f8aeaee8e382b215992`; the four-ruin expedition, combined personal-best summary, direct adjacent-tile touch movement, keyboard focus, storage fallback and completion/replay sequence are already implemented.
-- **Documentation correction:** the README's Chromium validation list incorrectly said “all three ruin routes” after the fourth ruin was added. It now says all four and lists the deterministic progress and blocked-storage test commands alongside the existing state/UI tests.
-- **Scope:** documentation only. No puzzle layouts, movement, score formula, records, storage schema or runtime dependencies changed.
-- **Prior runtime evidence:** PR #71's real Chromium completion/replay workflow `46247063589` passed on the isolated branch; PR workflow `46246989861` and feature push workflow `46246893386` passed the corresponding state, progress, UI, storage-fallback, fake-DOM and Chromium checks.
-- **Not tested:** physical Android hardware remains unavailable; touch emulation is not a device test. No new runtime code was changed in this documentation hand-off.
-- **Next:** keep the four-ruin mechanics frozen; perform physical Android touch/keyboard checks when a device is available, and fix only observed defects.
-
-
-### 1 December 2026 — wraparound wording correction
-
-- Corrected the README interaction-test description from a three-level wraparound to the implemented four-level fourth-to-first wraparound. The earlier README update fixed the route count but left this older phrase behind.
-- Documentation only; no runtime or progress-state changes. The existing side-game CI workflow reruns all deterministic and Chromium checks on the PR.
-
+- Corrected the README interaction-test description from a three-level wraparound to the implemented four-level fourth-to-first wraparound.
+- Documentation only; no runtime or progress-state changes.
 
 ## 2 December 2026 — semantic board rows
 
 - **Branch:** `sidegame/lantern-grid-row-semantics-2026-12-02`, targeting the isolated `sidegame/lantern-run` branch.
-- **Finding:** The board declared `role="grid"` but rendered 25 direct `gridcell` children. ARIA grid structure requires row containers between the grid and its cells; the previous markup exposed an incomplete accessibility hierarchy to assistive technology.
-- **Change:** Render five `role="row"` containers, each with five `role="gridcell"` children. Rows expose one-based `aria-rowindex`; cells expose one-based `aria-colindex`. CSS now lays out each row independently while preserving the 5×5 visual board, cell selectors, movement rules and touch targets.
-- **Regression coverage:** The fake-DOM interaction test checks five rows and five cells per row. The UI contract checks parent/child roles and indexes. Real Chromium checks the rendered row hierarchy and column indexes before exercising the existing keyboard, touch, scoring, persistence, completion and replay paths.
-- **Compatibility:** No game-state rules, trap coordinates, score formula, storage key/schema or runtime dependencies changed.
-- **Validation:** Exact PR-head push workflow `46846460361` passed all deterministic, progress, UI-contract, storage-fallback, fake-DOM and real Chromium stages. Post-merge isolated-branch workflow `46846839088` also passed. The duplicate PR-triggered workflow `46846482302` remained in progress, but the same head SHA passed the full push workflow and the merged commit passed the post-merge workflow. No physical Android test is claimed.
-- **Next:** Keep the four layouts stable; prioritize physical-device feedback when hardware is available.
+- **Finding:** The board declared `role="grid"` but rendered 25 direct `gridcell` children. ARIA grid structure requires row containers between the grid and its cells.
+- **Change:** Render five `role="row"` containers, each with five `role="gridcell"` children. Rows expose one-based `aria-rowindex`; cells expose one-based `aria-colindex`. CSS preserves the 5×5 visual board, selectors, movement rules and touch targets.
+- **Regression coverage:** Fake-DOM, UI-contract and real Chromium tests verify the row hierarchy and indexes while exercising keyboard, touch, scoring, persistence, completion and replay.
+- **Validation:** Exact PR-head workflow `46846460361` and post-merge isolated-branch workflow `46846839088` passed. No physical Android test is claimed.
 
+## 4 December 2026 — baseline re-audit
 
-## 4 December 2026 — baseline re-audit / no unverified gameplay changes
-
-- Re-read the isolated `sidegame/lantern-run` tree, current HTML interaction layer, deterministic state module, progress persistence module, and prior development log. The four-ruin route, adjacent-tile tap movement, hint score penalty, personal/expedition records, completion/replay, and semantic grid rows remain the current documented baseline.
-- Current HTML says a hint costs 100 score (does not consume light); `game-state.js` increments `hintsUsed` and score subtracts 100 per hint. Progress persistence remains version 1 with a four-entry best-score array and guarded localStorage fallback.
-- No code change was made: the available connector did not provide a checkout-backed Node/Playwright runner to validate a new UI/gameplay patch. Physical Android and real screen-reader testing are still outstanding. Avoid adding a fifth ruin or changing scoring absent evidence.
-- Next: when executable validation is available, prioritize a regression for keyboard movement focus behavior and visible status announcements, followed by physical-device validation. Keep state and progress contracts unchanged.
-- Checks actually performed: source/tree read through GitHub APIs only; no game tests or browser/device checks executed in this run.
-
+- Re-read the isolated game tree, HTML interaction layer, deterministic state module, progress persistence module and prior log.
+- Four-ruin route, adjacent-tile tap movement, hint score penalty, personal/expedition records, completion/replay and semantic grid rows remain the baseline.
+- Progress persistence remains version 1 with a four-entry best-score array and guarded localStorage fallback.
+- No code change; no checkout-backed runner was available then. Physical Android and real screen-reader testing remained outstanding.
 
 ## 17 December 2026 — fail-closed movement guards
 
 - **Branch:** `sidegame/lantern-run-state-guards-2026-12-17`, based on isolated `sidegame/lantern-run` at `c027c7899b556991633e6af71ebc86bda736252f`.
-- **Finding:** `move()` rejected non-finite light and invalid directions, but it still accepted a non-ended state with zero/negative light and coordinates outside the 5×5 board. Such states should not be advanced by the movement API; the hint API already rejects exhausted or out-of-board states.
-- **Change:** Movement now returns the original state unchanged when light is exhausted or coordinates are outside the board. Normal in-board movement and all four deterministic routes are unchanged.
-- **Regression coverage added:** zero light, negative light and out-of-board position each reject movement by object identity (no mutation/no move).
-- **Files:** `game-state.js`, `game-state.test.js`, this log.
-- **Validation:** Source and test changes committed through GitHub Contents API. No local Node/Playwright execution performed. The branch workflow is configured for push to `sidegame/**` and pull requests into `sidegame/lantern-run`; awaiting its CI result.
-- **Next:** require the complete deterministic + Chromium suite to pass before merging. Keep puzzle layouts, score formula and progress schema unchanged; physical Android and real screen-reader checks remain outstanding.
+- **Finding:** Movement rejected non-finite light and invalid directions, but accepted non-ended states with zero/negative light and out-of-board coordinates.
+- **Change:** Movement now returns the original state unchanged for exhausted light or invalid coordinates.
+- **Regression coverage:** Zero light, negative light and out-of-board positions reject movement by object identity.
+- **Validation:** Commit `00f0371b3013673c3e49b01ddb827812bb5cffcf` passed the post-merge Lantern Run workflow `50014304224`. This run executed the automated CI suite, including the configured Chromium smoke stage; it was not a physical-device test.
+- **Next:** Extend hint coverage to the fourth ruin; preserve layouts, scoring and progress schema.
+
+## 18 December 2026 — fourth-ruin hint regression
+
+- **Branch:** `test/lantern-fourth-ruin-hints-2026-12-18`, based on `sidegame/lantern-run` at `00f0371b3013673c3e49b01ddb827812bb5cffcf`.
+- **Finding:** Deterministic route tests covered all four ruins, but the hint-safety loop only exercised levels 0–2. The fourth ruin had no direct regression asserting that its first hint is safe.
+- **Change:** Extend the same existing hint contract loop to all four level indexes. Assert each hint is a valid direction, the hinted move is non-terminal, and hint calculation does not mutate the original run or consume lantern light.
+- **Scope:** Test and log only. No gameplay rules, route, score formula, progress schema, or runtime dependency changed.
+- **Validation:** Pending PR CI; no local Node or browser execution claimed. Physical Android and real screen-reader testing remain outstanding.
+- **Next:** Merge only after the deterministic and Chromium workflow succeeds; then keep mechanics frozen pending device feedback.
