@@ -37,7 +37,7 @@ s=game.initial();s=game.move(s,'right');s=game.move(s,'up');
 assert.strictEqual(s.light,10);assert.strictEqual(s.ended,true);assert.strictEqual(s.outcome,'trapped');
 const darkness={...game.initial(),light:1};
 assert.equal(game.move(darkness,'right').outcome,'darkness','a safe move that uses the final light ends the run');
-[0,1,2].forEach(level=>{
+[0,1,2,3].forEach(level=>{
  const start=game.initial(level),before={...start};
  const direction=game.hint(start);
  assert.ok(['up','right','down','left'].includes(direction),'each ruin should provide a safe first hint');
