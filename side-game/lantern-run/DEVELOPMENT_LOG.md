@@ -148,3 +148,13 @@
 - **Files:** `game-state.js`, `game-state.test.js`, this log.
 - **Validation:** Source and test changes committed through GitHub Contents API. No local Node/Playwright execution performed. The branch workflow is configured for push to `sidegame/**` and pull requests into `sidegame/lantern-run`; awaiting its CI result.
 - **Next:** require the complete deterministic + Chromium suite to pass before merging. Keep puzzle layouts, score formula and progress schema unchanged; physical Android and real screen-reader checks remain outstanding.
+
+
+## 18 December 2026 — fourth-ruin hint regression
+
+- **Branch:** `test/lantern-fourth-ruin-hints-2026-12-18`, based on isolated `sidegame/lantern-run` at `00f0371b3013673c3e49b01ddb827812bb5cffcf`.
+- **Finding:** Deterministic route tests covered all four ruins, but the hint-safety loop only exercised levels 0–2. The fourth ruin had no direct regression asserting that its first hint is safe.
+- **Change:** Extend the existing hint contract loop to all four level indexes. Assert each hint is a valid direction, the hinted move is non-terminal, and hint calculation does not mutate the original run or consume lantern light.
+- **Scope:** Test and documentation only. No gameplay rules, route, score formula, progress schema, or runtime dependency changed.
+- **Validation:** Pending PR CI; no local Node or browser execution claimed. Physical Android and real screen-reader testing remain outstanding.
+- **Next:** Merge only after deterministic and Chromium workflows succeed; then keep mechanics frozen pending device feedback.
