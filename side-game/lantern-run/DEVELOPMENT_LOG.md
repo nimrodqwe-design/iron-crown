@@ -158,3 +158,10 @@
 - **Scope:** Test and documentation only. No gameplay rules, route, score formula, progress schema, or runtime dependency changed.
 - **Validation:** Pending PR CI; no local Node or browser execution claimed. Physical Android and real screen-reader testing remain outstanding.
 - **Next:** Merge only after deterministic and Chromium workflows succeed; then keep mechanics frozen pending device feedback.
+
+
+## 20 Dec 2026 — exhaustive hint-route regression
+
+- Added property-style deterministic coverage for every non-hazard floor cell in all four ruins. Whenever the hint system offers a direction, the test follows successive hints and verifies a safe route reaches the exit within the 12-light budget; hint lookup must not mutate the starting state.
+- Test-only change; no gameplay rules, puzzle layouts, progress schema or Iron Crown campaign files changed.
+- Validation is pending the `Lantern Run checks` workflow on branch `sidegame/lantern-hint-all-cells-2026-12-20`; no physical Android test is claimed.

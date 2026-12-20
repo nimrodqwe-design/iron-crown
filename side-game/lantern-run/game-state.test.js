@@ -74,3 +74,36 @@ let assistedScore=game.useHint(game.initial(0));
 assert.equal(game.score(assistedScore),620,'each hint reduces the final score without changing the route');
 assert.equal(game.score({...assistedScore,outcome:'trapped'}),null,'failed runs do not receive a score');
 console.log('Lantern Run state checks passed');
+
+
+// Property-style coverage: every non-hazard cell that offers a hint must
+// lead to a safe, bounded route to the exit without mutating the input state.
+for(let level=0;level<game.LEVEL_COUNT;level++){
+ for(let y=0;y<game.SIZE;y++){
+  for(let x=0;x<game.SIZE;x++){
+   if(game.cellKind(x,y,level)!=='floor')continue;
+   const start={...game.initial(level),x,y};
+   const before={...start};
+   const first=game.hint(start);
+   assert.deepStrictEqual(start,before,'hint lookup must not mutate level '+level+' position '+x+','+y);
+   if(first===null)continue;
+   assert.ok(['up','right','down','left'].includes(first),'hint direction must be valid');
+   let run=game.move(start,first);
+   assert.notEqual(run.outcome,'trapped','hint must avoid hazards');
+   assert.notEqual(run.outcome,'darkness','hint must not exhaust lantern light');
+   let steps=1;
+   while(!run.ended&&steps<game.SIZE*game.SIZE){
+    const direction=game.hint(run);
+    assert.ok(direction,'a hinted route must remain available until the exit');
+    const next=game.move(run,direction);
+    assert.notStrictEqual(next,run,'hinted movement must make progress');
+    assert.notEqual(next.outcome,'trapped','continued hints must avoid hazards');
+    assert.notEqual(next.outcome,'darkness','continued hints must preserve the light budget');
+    run=next;steps++;
+   }
+   assert.equal(run.outcome,'escaped','every offered hint must complete a safe route');
+   assert.ok(steps<=12,'hinted route must fit the lantern budget');
+  }
+ }
+}
+console.log('Lantern Run all-cell hint checks passed');
