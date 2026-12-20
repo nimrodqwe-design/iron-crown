@@ -165,3 +165,5 @@
 - Added property-style deterministic coverage for every non-hazard floor cell in all four ruins. Whenever the hint system offers a direction, the test follows successive hints and verifies a safe route reaches the exit within the 12-light budget; hint lookup must not mutate the starting state.
 - Test-only change; no gameplay rules, puzzle layouts, progress schema or Iron Crown campaign files changed.
 - Validation is pending the `Lantern Run checks` workflow on branch `sidegame/lantern-hint-all-cells-2026-12-20`; no physical Android test is claimed.
+
+- **Post-merge result (20 Dec 2026):** PR #90 merged into `sidegame/lantern-run` as `d0917f9680b82609bd3b8478061df1be605cc625`. Workflow run `50599982813` passed the state/progress syntax checks, deterministic state tests (including the new all-cell hint-route property checks), progress storage tests, UI contract/storage/interaction tests, and real Chromium smoke tests. Physical Android and real screen-reader testing remain outstanding.
