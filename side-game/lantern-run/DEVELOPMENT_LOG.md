@@ -167,3 +167,14 @@
 - Validation is pending the `Lantern Run checks` workflow on branch `sidegame/lantern-hint-all-cells-2026-12-20`; no physical Android test is claimed.
 
 - **Post-merge result (20 Dec 2026):** PR #90 merged into `sidegame/lantern-run` as `d0917f9680b82609bd3b8478061df1be605cc625`. Workflow run `50599982813` passed the state/progress syntax checks, deterministic state tests (including the new all-cell hint-route property checks), progress storage tests, UI contract/storage/interaction tests, and real Chromium smoke tests. Physical Android and real screen-reader testing remain outstanding.
+
+
+## 21 December 2026 — malformed level-state guards
+
+- **Branch:** `sidegame/lantern-invalid-level-guards-2026-12-21`, based on isolated `sidegame/lantern-run` at `9068e70ec321ed74aca7c3a77b75729f875fdd3c`.
+- **Finding:** Movement and hint validation rejected invalid coordinates and exhausted light, but an externally malformed state with a negative, out-of-range, fractional or non-finite level index was silently interpreted as level 0 by the shared cell lookup. That could make movement/hints operate on the wrong ruin instead of failing closed.
+- **Change:** Movement now rejects invalid level indexes without changing the input state; hint lookup returns null for invalid level indexes. Normal construction still deliberately normalizes an invalid requested level to Broken Nave.
+- **Regression:** Added checks for negative, out-of-range, fractional and NaN level indexes across movement, hint lookup and hint-use state preservation.
+- **Scope:** Side-game state/test/log only. No layout, route, scoring, progress schema, UI, runtime dependency or Iron Crown file changed.
+- **Validation:** Await dedicated Node + Chromium workflow on this branch. No local test, physical Android or real screen-reader test is claimed.
+- **Next:** Merge only if the complete deterministic, storage, UI and real Chromium workflow passes. Continue prioritizing state-contract hardening over new mechanics.

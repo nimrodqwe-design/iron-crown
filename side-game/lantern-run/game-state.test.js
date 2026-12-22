@@ -107,3 +107,14 @@ for(let level=0;level<game.LEVEL_COUNT;level++){
  }
 }
 console.log('Lantern Run all-cell hint checks passed');
+
+
+[0,1,2,3].forEach(level=>{
+ const invalidLevels=[-1,game.LEVEL_COUNT,1.5,NaN];
+ invalidLevels.forEach(invalidLevel=>{
+  const malformed={...game.initial(level),level:invalidLevel};
+  assert.strictEqual(game.move(malformed,'up'),malformed,'movement must reject invalid level '+invalidLevel);
+  assert.equal(game.hint(malformed),null,'hints must reject invalid level '+invalidLevel);
+  assert.strictEqual(game.useHint(malformed),malformed,'hint use must preserve invalid-level state');
+ });
+});

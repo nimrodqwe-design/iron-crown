@@ -1,6 +1,6 @@
 (function(root,factory){
-  const api=factory();
-  if(typeof module==='object'&&module.exports) module.exports=api;
+  const api=factory(root);
+  if(typeof module==='object'&&module.exports)module.exports=api;
   root.LanternRunState=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
@@ -15,6 +15,7 @@
   ]);
   const key=(x,y)=>x+','+y;
   const normaliseLevel=level=>Number.isInteger(level)&&level>=0&&level<LEVELS.length?level:0;
+  const validLevel=level=>Number.isInteger(level)&&level>=0&&level<LEVELS.length;
   function initial(level=0){
     const selected=normaliseLevel(level);
     return {level:selected,x:START.x,y:START.y,light:12,moves:0,hintsUsed:0,ended:false,outcome:null};
@@ -32,7 +33,7 @@
   }
   function move(state,dir){
     if(!state||typeof state!=='object'||state.ended)return state;
-    if(!Number.isInteger(state.x)||!Number.isInteger(state.y)||state.x<0||state.y<0||state.x>=SIZE||state.y>=SIZE||!Number.isFinite(state.light)||state.light<=0)return state;
+    if(!validLevel(state.level)||!Number.isInteger(state.x)||!Number.isInteger(state.y)||state.x<0||state.y<0||state.x>=SIZE||state.y>=SIZE||!Number.isFinite(state.light)||state.light<=0)return state;
     const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];
     if(!delta)return state;
     const x=state.x+delta[0],y=state.y+delta[1];
@@ -57,7 +58,7 @@
   }
   function hint(state){
     if(!state||typeof state!=='object'||state.ended)return null;
-    if(!Number.isInteger(state.x)||!Number.isInteger(state.y)||!Number.isFinite(state.light)||state.light<=0)return null;
+    if(!validLevel(state.level)||!Number.isInteger(state.x)||!Number.isInteger(state.y)||!Number.isFinite(state.light)||state.light<=0)return null;
     if(!cellKind(state.x,state.y,state.level))return null;
     const directions=[['up',0,-1],['right',1,0],['down',0,1],['left',-1,0]];
     const queue=[{x:state.x,y:state.y,first:null,distance:0}],visited=new Set([key(state.x,state.y)]);
