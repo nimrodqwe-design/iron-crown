@@ -118,3 +118,12 @@ console.log('Lantern Run all-cell hint checks passed');
   assert.strictEqual(game.useHint(malformed),malformed,'hint use must preserve invalid-level state');
  });
 });
+
+// Lantern light is an integer budget in the inclusive range 1–12 for
+// every active run. Malformed values must not produce a playable move or hint.
+[0.5,8.5,13,NaN,Infinity].forEach(light=>{
+ const malformed={...game.initial(),light};
+ assert.strictEqual(game.move(malformed,'up'),malformed,'movement rejects malformed light '+light);
+ assert.equal(game.hint(malformed),null,'hint lookup rejects malformed light '+light);
+ assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed-light state '+light);
+});
