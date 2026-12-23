@@ -178,3 +178,15 @@
 - **Scope:** Side-game state/test/log only. No layout, route, scoring, progress schema, UI, runtime dependency or Iron Crown file changed.
 - **Validation:** Await dedicated Node + Chromium workflow on this branch. No local test, physical Android or real screen-reader test is claimed.
 - **Next:** Merge only if the complete deterministic, storage, UI and real Chromium workflow passes. Continue prioritizing state-contract hardening over new mechanics.
+
+
+
+## 23 December 2026 — validate the lantern budget range
+
+- **Branch:** `sidegame/lantern-light-range-guards-2026-12-23`, based on the current isolated `sidegame/lantern-run` branch.
+- **Finding:** Active-run movement and hint lookup rejected non-finite or exhausted light, but accepted fractional and over-capacity values. Normal game states always start at 12 and decrement by whole moves, so valid active light is an integer from 1 through 12. Malformed values could therefore produce hints against a state the game cannot normally create.
+- **Change:** Both `move` and `hint` now fail closed unless active light is an integer in the inclusive range 1–12. The original state is preserved on rejected movement; hint use also leaves it unchanged.
+- **Regression:** Added cases for 0.5, 8.5, 13, NaN and Infinity, covering movement identity, null hint results and identity-preserving hint use. Existing four-ruin routes, all-cell hint property checks, level guards, score and progress tests remain unchanged.
+- **Scope:** No layout, scoring, progress schema, UI or dependency changes. This is isolated to Lantern Run and does not affect Iron Crown campaign files.
+- **Validation:** Changes are committed to the feature branch. The dedicated PR workflow must pass deterministic, progress, UI/storage/interaction and real Chromium stages before merge. No local Node/Playwright or physical-device run is claimed.
+- **Next:** Merge only after the full workflow passes; otherwise inspect the failing assertion and correct the test or implementation based on the trace.
