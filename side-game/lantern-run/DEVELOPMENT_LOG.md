@@ -190,3 +190,11 @@
 - **Scope:** No layout, scoring, progress schema, UI or dependency changes. This is isolated to Lantern Run and does not affect Iron Crown campaign files.
 - **Validation:** Changes are committed to the feature branch. The dedicated PR workflow must pass deterministic, progress, UI/storage/interaction and real Chromium stages before merge. No local Node/Playwright or physical-device run is claimed.
 - **Next:** Merge only after the full workflow passes; otherwise inspect the failing assertion and correct the test or implementation based on the trace.
+
+## 23 December 2026 — light-range guard merged
+
+- **PR #95** passed the dedicated Lantern Run workflow `51284046620` (PR) and `51284033038` (push), including deterministic state/property checks, progress, UI/storage/interaction tests and real Chromium smoke coverage.
+- PR #95 was squash-merged into `sidegame/lantern-run` as `73df1291b0e86abd80ee63f6a085d138131b1cde`.
+- Active-run movement and hint lookup now reject fractional and over-capacity light values in addition to exhausted/non-finite values. The valid active budget is an integer from 1 through 12. Rejected movement and hint use preserve the original state.
+- Post-merge workflow `51284287273` completed successfully. No local device or physical Android test was performed.
+- **Next:** Keep four ruin layouts, scoring and progress schema stable. Continue only with defects demonstrated by state or browser evidence.
