@@ -70,4 +70,13 @@ assert.match(css,/\.legend\{display:flex;flex-wrap:nowrap/,'the legend remains a
 assert.match(css,/overflow-x:auto/,'the narrow-screen legend can scroll horizontally');
 assert.match(css,/touch-action:pan-x/,'the narrow-screen legend supports touch scrolling');
 assert.match(sw,/iron-crown-shell-v27/,'the map shell cache is refreshed with the UI change');
+
+// Region landmarks are decorative map context: verify their labels and ensure
+// they cannot intercept map input or add keyboard stops.
+assert.match(html,/<g id="regionLandmarks" aria-hidden="true" pointer-events="none">/,'region labels stay hidden from assistive technology and pointer input');
+['WESTMERE COAST','THE CENTRAL MARCHES','NORTHPASS HIGHLANDS'].forEach(label=>{
+ assert.ok(html.includes('class="region-landmark">'+label+'</text>'),'map includes the '+label+' region landmark');
+});
+assert.match(css,/#regionLandmarks \.region-landmark\{/,'region landmarks have a dedicated visual style');
+assert.match(css,/#regionLandmarks \.region-landmark\{[^}]*text-anchor:middle/,'region labels remain centered on their map anchors');
 console.log('map resource UI contract checks passed');
