@@ -198,3 +198,13 @@
 - Active-run movement and hint lookup now reject fractional and over-capacity light values in addition to exhausted/non-finite values. The valid active budget is an integer from 1 through 12. Rejected movement and hint use preserve the original state.
 - Post-merge workflow `51284287273` completed successfully. No local device or physical Android test was performed.
 - **Next:** Keep four ruin layouts, scoring and progress schema stable. Continue only with defects demonstrated by state or browser evidence.
+
+
+## 24 December 2026 — merge verification and hand-off
+
+- **Baseline:** isolated `sidegame/lantern-run` after the 23 Dec light-range guard change.
+- **Documentation merge:** PR #98 merged into `sidegame/lantern-run` as `23b74456eb00b747cf72536535331d93712faf95`. The PR's dedicated `Lantern Run checks` workflow `51284546608` completed successfully.
+- **Post-merge validation:** workflow `51548262211` was queued at the time of this hand-off; do not treat it as passed until its result is checked.
+- **Scope:** documentation-only update. No puzzle layout, movement, hint, score, progress schema, UI or runtime dependency changed.
+- **Remaining limitations:** physical Android and real screen-reader testing have not been performed. No local Node/Playwright execution was performed in this session.
+- **Next:** verify post-merge workflow `51548262211`; keep the four-ruin rules stable and address only defects supported by test traces or device feedback.
