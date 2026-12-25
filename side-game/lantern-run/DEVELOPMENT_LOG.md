@@ -208,3 +208,12 @@
 - **Scope:** documentation-only update. No puzzle layout, movement, hint, score, progress schema, UI or runtime dependency changed.
 - **Remaining limitations:** physical Android and real screen-reader testing have not been performed. No local Node/Playwright execution was performed in this session.
 - **Next:** verify post-merge workflow `51548262211`; keep the four-ruin rules stable and address only defects supported by test traces or device feedback.
+
+
+## 25 December 2026 — two-track audit and stability hold
+
+- **Baseline:** isolated branch sidegame/lantern-run at 877087ae8fe22d59e755104b3d32a805ca4ce87d. Latest post-merge Lantern Run workflow 51548475749 passed.
+- **Audit:** Re-read game-state.js, game-state.test.js, progress.js, README, UI controller and prior development history. The four deterministic 5×5 ruins, route/hint behavior, all-cell hint-route property coverage, invalid-level rejection, integer lantern range (1–12), score calculation, and version-1 per-ruin best-score persistence remain internally consistent with the current test contracts.
+- **Decision:** No new gameplay defect was demonstrated in this audit. Do not add a fifth ruin or change scoring/storage behavior without evidence. This is a documentation-only stability hand-off; runtime files, layouts, progress schema and dependencies are unchanged.
+- **Checks:** The existing merged sidegame workflow 51548475749 passed on the current branch head. A new documentation-branch workflow will rerun the deterministic, storage, UI, interaction and Chromium checks. No local checkout, physical Android, or real screen-reader test was performed today.
+- **Next:** Keep the four-ruin scope stable. Prioritize physical touch/keyboard and screen-reader feedback when a device is available; fix only demonstrated defects.
