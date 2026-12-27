@@ -151,3 +151,20 @@ malformedScoreStates.forEach((malformed,index)=>{
  assert.equal(game.score(malformed),null,'malformed escaped state '+index+' must not receive a score');
 });
 assert.equal(game.score(cleanScore),720,'a valid reachable escape retains its established score');
+
+
+// Active states must preserve the 12-light accounting invariant and bounded
+// integer counters. Movement, hints and hint-use all fail closed together.
+[
+ {...game.initial(),moves:-1},
+ {...game.initial(),moves:0.5},
+ {...game.initial(),moves:12},
+ {...game.initial(),moves:1},
+ {...game.initial(),hintsUsed:-1},
+ {...game.initial(),hintsUsed:101},
+ {...game.initial(),hintsUsed:0.5}
+].forEach((malformed,index)=>{
+ assert.strictEqual(game.move(malformed,'up'),malformed,'movement rejects malformed counters '+index);
+ assert.equal(game.hint(malformed),null,'hint lookup rejects malformed counters '+index);
+ assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed counters '+index);
+});
