@@ -245,3 +245,10 @@
 - Added one shared active-state validator for movement and hints. It requires valid coordinates/level, integer light 1–12, integer moves 0–11 with `moves + light === 12`, and integer hints used 0–100. Movement and hint-use preserve malformed inputs; hint lookup returns no direction.
 - Added regressions for negative, fractional and over-limit move/hint counters and inconsistent move/light accounting. Existing four routes and score outputs remain unchanged.
 - **Validation:** Await PR-head Node and Chromium workflow; no local Node/Playwright or physical-device test is claimed.
+
+
+### 27 Dec 2026 — CI fixture correction
+
+- The first PR workflow exposed an existing darkness-test fixture that set `light:1` while leaving `moves:0`. That fixture is now invalid under the newly enforced 12-light accounting invariant, so movement correctly rejected it before reaching the darkness outcome.
+- Corrected the fixture to represent a valid active state with 11 moves and 1 light remaining. This preserves the original assertion: a safe non-goal move that consumes the final light ends in `darkness`.
+- The first workflow failed at the deterministic state suite; later stages were skipped. The implementation syntax check passed. Rerun the complete PR workflow after this fixture correction; no merge until all stages pass.
