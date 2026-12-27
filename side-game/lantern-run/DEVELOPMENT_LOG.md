@@ -237,3 +237,11 @@
 - **Scope:** Lantern Run state and test only; no layout, movement, hint, progress schema, UI, dependency or Iron Crown campaign change.
 - **Validation:** Dedicated Lantern Run CI must pass deterministic, progress, UI, storage fallback, interaction and real Chromium stages before merge. No local Node/Playwright, physical Android or real screen-reader test is claimed.
 - **Next:** Merge only after the complete workflow passes; preserve the four-ruin scope and score/progress storage format.
+
+
+## 27 December 2026 — enforce active-run counter invariants
+
+- Extended the score-eligibility correction after reviewing the complete state transition path: `move()` previously reset a malformed move counter to zero, and hint lookup did not validate move/hint counters. That could normalize a corrupted active state before scoring.
+- Added one shared active-state validator for movement and hints. It requires valid coordinates/level, integer light 1–12, integer moves 0–11 with `moves + light === 12`, and integer hints used 0–100. Movement and hint-use preserve malformed inputs; hint lookup returns no direction.
+- Added regressions for negative, fractional and over-limit move/hint counters and inconsistent move/light accounting. Existing four routes and score outputs remain unchanged.
+- **Validation:** Await PR-head Node and Chromium workflow; no local Node/Playwright or physical-device test is claimed.
