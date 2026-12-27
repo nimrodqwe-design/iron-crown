@@ -51,10 +51,14 @@
   }
   function score(state){
     if(!state||state.ended!==true||state.outcome!=='escaped')return null;
-    const moves=Number.isInteger(state.moves)?Math.max(0,Math.min(100,state.moves)):0;
-    const hints=Number.isInteger(state.hintsUsed)?Math.max(0,Math.min(100,state.hintsUsed)):0;
-    const light=Number.isFinite(state.light)?Math.max(0,Math.min(12,state.light)):0;
-    return Math.max(0,1000-moves*40-hints*100+Math.round(light*10));
+    // A valid escape must be a reachable terminal state from the 12-light run.
+    // Do not award a score for fabricated coordinates or malformed counters.
+    if(!validLevel(state.level)||state.x!==GOAL.x||state.y!==GOAL.y||
+      !Number.isInteger(state.moves)||state.moves<1||state.moves>12||
+      !Number.isInteger(state.light)||state.light<0||state.light>12||
+      state.moves+state.light!==12||
+      !Number.isInteger(state.hintsUsed)||state.hintsUsed<0||state.hintsUsed>100)return null;
+    return Math.max(0,1000-state.moves*40-state.hintsUsed*100+Math.round(state.light*10));
   }
   function hint(state){
     if(!state||typeof state!=='object'||state.ended)return null;
