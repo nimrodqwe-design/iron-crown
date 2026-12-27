@@ -16,6 +16,13 @@
   const key=(x,y)=>x+','+y;
   const normaliseLevel=level=>Number.isInteger(level)&&level>=0&&level<LEVELS.length?level:0;
   const validLevel=level=>Number.isInteger(level)&&level>=0&&level<LEVELS.length;
+  function validActiveState(state){
+    return !!state&&typeof state==='object'&&validLevel(state.level)&&
+      Number.isInteger(state.x)&&Number.isInteger(state.y)&&state.x>=0&&state.y>=0&&state.x<SIZE&&state.y<SIZE&&
+      Number.isInteger(state.light)&&state.light>=1&&state.light<=12&&
+      Number.isInteger(state.moves)&&state.moves>=0&&state.moves<12&&state.moves+state.light===12&&
+      Number.isInteger(state.hintsUsed)&&state.hintsUsed>=0&&state.hintsUsed<=100;
+  }
   function initial(level=0){
     const selected=normaliseLevel(level);
     return {level:selected,x:START.x,y:START.y,light:12,moves:0,hintsUsed:0,ended:false,outcome:null};
@@ -33,7 +40,7 @@
   }
   function move(state,dir){
     if(!state||typeof state!=='object'||state.ended)return state;
-    if(!validLevel(state.level)||!Number.isInteger(state.x)||!Number.isInteger(state.y)||state.x<0||state.y<0||state.x>=SIZE||state.y>=SIZE||!Number.isInteger(state.light)||state.light<1||state.light>12)return state;
+    if(!validActiveState(state))return state;
     const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];
     if(!delta)return state;
     const x=state.x+delta[0],y=state.y+delta[1];
@@ -51,14 +58,18 @@
   }
   function score(state){
     if(!state||state.ended!==true||state.outcome!=='escaped')return null;
-    const moves=Number.isInteger(state.moves)?Math.max(0,Math.min(100,state.moves)):0;
-    const hints=Number.isInteger(state.hintsUsed)?Math.max(0,Math.min(100,state.hintsUsed)):0;
-    const light=Number.isFinite(state.light)?Math.max(0,Math.min(12,state.light)):0;
-    return Math.max(0,1000-moves*40-hints*100+Math.round(light*10));
+    // A valid escape must be a reachable terminal state from the 12-light run.
+    // Do not award a score for fabricated coordinates or malformed counters.
+    if(!validLevel(state.level)||state.x!==GOAL.x||state.y!==GOAL.y||
+      !Number.isInteger(state.moves)||state.moves<1||state.moves>12||
+      !Number.isInteger(state.light)||state.light<0||state.light>12||
+      state.moves+state.light!==12||
+      !Number.isInteger(state.hintsUsed)||state.hintsUsed<0||state.hintsUsed>100)return null;
+    return Math.max(0,1000-state.moves*40-state.hintsUsed*100+Math.round(state.light*10));
   }
   function hint(state){
     if(!state||typeof state!=='object'||state.ended)return null;
-    if(!validLevel(state.level)||!Number.isInteger(state.x)||!Number.isInteger(state.y)||!Number.isInteger(state.light)||state.light<1||state.light>12)return null;
+    if(!validActiveState(state))return null;
     if(!cellKind(state.x,state.y,state.level))return null;
     const directions=[['up',0,-1],['right',1,0],['down',0,1],['left',-1,0]];
     const queue=[{x:state.x,y:state.y,first:null,distance:0}],visited=new Set([key(state.x,state.y)]);

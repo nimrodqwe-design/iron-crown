@@ -226,3 +226,29 @@
 - **Decision:** No new gameplay defect was demonstrated in this source review. Do not add a mechanic or modify state semantics merely to create activity. Preserve four ruins, scoring and progress format.
 - **Validation:** Post-merge Lantern Run workflow `51924369979` was queued after today's documentation merge; verify its final result. Earlier post-merge workflow `51548475749` passed. No local Node/Playwright run, physical Android, or real screen-reader test was performed in this run.
 - **Next:** Verify workflow `51924369979`; continue only with test- or device-supported defects. Keep the side game independent on `sidegame/lantern-run`.
+
+
+## 27 December 2026 — validate score eligibility
+
+- **Branch:** `sidegame/lantern-score-state-validation-2026-12-27`, based on the current isolated `sidegame/lantern-run` branch after the 26 December stability hand-off.
+- **Finding:** The score function checked only the terminal outcome and clamped malformed counters. A fabricated or corrupted state marked as escaped could therefore receive a score even when its level, exit coordinates, move count, lantern balance or hint count could not result from the actual 12-light game loop.
+- **Change:** Score calculation now fails closed unless the state has a valid ruin index, is at the exit, has 1–12 moves, an integer remaining-light balance from 0–12 consistent with the 12-light budget, and an integer hint count from 0–100. Existing score arithmetic is unchanged for valid escapes.
+- **Regression:** Added malformed terminal-state cases for invalid levels, non-exit coordinates, zero/over-budget/fractional moves, negative/over-capacity/fractional/inconsistent light, and invalid hint counts. Existing four-route score expectations remain unchanged.
+- **Scope:** Lantern Run state and test only; no layout, movement, hint, progress schema, UI, dependency or Iron Crown campaign change.
+- **Validation:** Dedicated Lantern Run CI must pass deterministic, progress, UI, storage fallback, interaction and real Chromium stages before merge. No local Node/Playwright, physical Android or real screen-reader test is claimed.
+- **Next:** Merge only after the complete workflow passes; preserve the four-ruin scope and score/progress storage format.
+
+
+## 27 December 2026 — enforce active-run counter invariants
+
+- Extended the score-eligibility correction after reviewing the complete state transition path: `move()` previously reset a malformed move counter to zero, and hint lookup did not validate move/hint counters. That could normalize a corrupted active state before scoring.
+- Added one shared active-state validator for movement and hints. It requires valid coordinates/level, integer light 1–12, integer moves 0–11 with `moves + light === 12`, and integer hints used 0–100. Movement and hint-use preserve malformed inputs; hint lookup returns no direction.
+- Added regressions for negative, fractional and over-limit move/hint counters and inconsistent move/light accounting. Existing four routes and score outputs remain unchanged.
+- **Validation:** Await PR-head Node and Chromium workflow; no local Node/Playwright or physical-device test is claimed.
+
+
+### 27 Dec 2026 — CI fixture correction
+
+- The first PR workflow exposed an existing darkness-test fixture that set `light:1` while leaving `moves:0`. That fixture is now invalid under the newly enforced 12-light accounting invariant, so movement correctly rejected it before reaching the darkness outcome.
+- Corrected the fixture to represent a valid active state with 11 moves and 1 light remaining. This preserves the original assertion: a safe non-goal move that consumes the final light ends in `darkness`.
+- The first workflow failed at the deterministic state suite; later stages were skipped. The implementation syntax check passed. Rerun the complete PR workflow after this fixture correction; no merge until all stages pass.

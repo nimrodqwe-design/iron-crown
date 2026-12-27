@@ -35,7 +35,7 @@ routes.forEach((route,level)=>{
 });
 s=game.initial();s=game.move(s,'right');s=game.move(s,'up');
 assert.strictEqual(s.light,10);assert.strictEqual(s.ended,true);assert.strictEqual(s.outcome,'trapped');
-const darkness={...game.initial(),light:1};
+const darkness={...game.initial(),moves:11,light:1};
 assert.equal(game.move(darkness,'right').outcome,'darkness','a safe move that uses the final light ends the run');
 [0,1,2,3].forEach(level=>{
  const start=game.initial(level),before={...start};
@@ -126,4 +126,45 @@ console.log('Lantern Run all-cell hint checks passed');
  assert.strictEqual(game.move(malformed,'up'),malformed,'movement rejects malformed light '+light);
  assert.equal(game.hint(malformed),null,'hint lookup rejects malformed light '+light);
  assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed-light state '+light);
+});
+
+
+
+// Only a structurally valid, reachable escape may receive a score.
+const malformedScoreStates=[
+ {...cleanScore,level:-1},
+ {...cleanScore,level:game.LEVEL_COUNT},
+ {...cleanScore,x:3},
+ {...cleanScore,y:1},
+ {...cleanScore,moves:0},
+ {...cleanScore,moves:13},
+ {...cleanScore,moves:8.5},
+ {...cleanScore,light:-1},
+ {...cleanScore,light:13},
+ {...cleanScore,light:3.5},
+ {...cleanScore,light:5},
+ {...cleanScore,hintsUsed:-1},
+ {...cleanScore,hintsUsed:101},
+ {...cleanScore,hintsUsed:0.5}
+];
+malformedScoreStates.forEach((malformed,index)=>{
+ assert.equal(game.score(malformed),null,'malformed escaped state '+index+' must not receive a score');
+});
+assert.equal(game.score(cleanScore),720,'a valid reachable escape retains its established score');
+
+
+// Active states must preserve the 12-light accounting invariant and bounded
+// integer counters. Movement, hints and hint-use all fail closed together.
+[
+ {...game.initial(),moves:-1},
+ {...game.initial(),moves:0.5},
+ {...game.initial(),moves:12},
+ {...game.initial(),moves:1},
+ {...game.initial(),hintsUsed:-1},
+ {...game.initial(),hintsUsed:101},
+ {...game.initial(),hintsUsed:0.5}
+].forEach((malformed,index)=>{
+ assert.strictEqual(game.move(malformed,'up'),malformed,'movement rejects malformed counters '+index);
+ assert.equal(game.hint(malformed),null,'hint lookup rejects malformed counters '+index);
+ assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed counters '+index);
 });
