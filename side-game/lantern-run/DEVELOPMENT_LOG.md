@@ -217,3 +217,12 @@
 - **Decision:** No new gameplay defect was demonstrated in this audit. Do not add a fifth ruin or change scoring/storage behavior without evidence. This is a documentation-only stability hand-off; runtime files, layouts, progress schema and dependencies are unchanged.
 - **Checks:** The existing merged sidegame workflow 51548475749 passed on the current branch head. A new documentation-branch workflow will rerun the deterministic, storage, UI, interaction and Chromium checks. No local checkout, physical Android, or real screen-reader test was performed today.
 - **Next:** Keep the four-ruin scope stable. Prioritize physical touch/keyboard and screen-reader feedback when a device is available; fix only demonstrated defects.
+
+
+## 26 December 2026 — stability audit and hand-off
+
+- **Baseline:** `sidegame/lantern-run` after documentation PR #103 merged as `e8c7c66db43f329449eeed7e9ea8fdbb539844aa`. PR workflow `51757851547` passed before merge.
+- **Audit:** Re-read `game-state.js`, deterministic state tests, README and prior development log. Existing coverage includes four deterministic escape routes, safe hints across every non-hazard floor cell, invalid level rejection, integer lantern range 1–12, hint/movement immutability and score behavior. README records keyboard, directional-button and adjacent-tile touch controls, local-storage persistence and fallback behavior.
+- **Decision:** No new gameplay defect was demonstrated in this source review. Do not add a mechanic or modify state semantics merely to create activity. Preserve four ruins, scoring and progress format.
+- **Validation:** Post-merge Lantern Run workflow `51924369979` was queued after today's documentation merge; verify its final result. Earlier post-merge workflow `51548475749` passed. No local Node/Playwright run, physical Android, or real screen-reader test was performed in this run.
+- **Next:** Verify workflow `51924369979`; continue only with test- or device-supported defects. Keep the side game independent on `sidegame/lantern-run`.
