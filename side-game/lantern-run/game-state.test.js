@@ -127,3 +127,27 @@ console.log('Lantern Run all-cell hint checks passed');
  assert.equal(game.hint(malformed),null,'hint lookup rejects malformed light '+light);
  assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed-light state '+light);
 });
+
+
+
+// Only a structurally valid, reachable escape may receive a score.
+const malformedScoreStates=[
+ {...cleanScore,level:-1},
+ {...cleanScore,level:game.LEVEL_COUNT},
+ {...cleanScore,x:3},
+ {...cleanScore,y:1},
+ {...cleanScore,moves:0},
+ {...cleanScore,moves:13},
+ {...cleanScore,moves:8.5},
+ {...cleanScore,light:-1},
+ {...cleanScore,light:13},
+ {...cleanScore,light:3.5},
+ {...cleanScore,light:5},
+ {...cleanScore,hintsUsed:-1},
+ {...cleanScore,hintsUsed:101},
+ {...cleanScore,hintsUsed:0.5}
+];
+malformedScoreStates.forEach((malformed,index)=>{
+ assert.equal(game.score(malformed),null,'malformed escaped state '+index+' must not receive a score');
+});
+assert.equal(game.score(cleanScore),720,'a valid reachable escape retains its established score');
