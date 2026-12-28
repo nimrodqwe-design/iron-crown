@@ -17,7 +17,7 @@
   const normaliseLevel=level=>Number.isInteger(level)&&level>=0&&level<LEVELS.length?level:0;
   const validLevel=level=>Number.isInteger(level)&&level>=0&&level<LEVELS.length;
   function validActiveState(state){
-    return !!state&&typeof state==='object'&&validLevel(state.level)&&
+    return !!state&&typeof state==='object'&&state.ended===false&&state.outcome===null&&validLevel(state.level)&&
       Number.isInteger(state.x)&&Number.isInteger(state.y)&&state.x>=0&&state.y>=0&&state.x<SIZE&&state.y<SIZE&&
       Number.isInteger(state.light)&&state.light>=1&&state.light<=12&&
       Number.isInteger(state.moves)&&state.moves>=0&&state.moves<12&&state.moves+state.light===12&&
