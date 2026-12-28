@@ -135,13 +135,29 @@ async function run(){
   assert.match(await page.locator('#speed').textContent(),/4×/,'travel speed can be raised for the browser route');
   await page.locator('.settlement[aria-label="Oakrest"]').click();
   await page.locator('#travel').click();
+  const visibleRoute=page.locator('#route path');
+  await visibleRoute.waitFor();
+  const routePresentation=await visibleRoute.evaluate(path=>({
+   d:path.getAttribute('d'),
+   stroke:path.getAttribute('stroke'),
+   strokeDasharray:path.getAttribute('stroke-dasharray'),
+   strokeWidth:path.getAttribute('stroke-width'),
+   fill:path.getAttribute('fill')
+  }));
+  assert.equal(routePresentation.d,'M650 220 L430 300','the plotted route connects the current settlement to the selected destination');
+  assert.equal(routePresentation.stroke,'#f1d58e','the settlement route uses the visible route colour');
+  assert.equal(routePresentation.strokeDasharray,'10 8','the active route is visibly distinguished with a dashed line');
+  assert.equal(routePresentation.strokeWidth,'4','the active route has a readable map stroke');
+  assert.equal(routePresentation.fill,'none','the route is a line rather than a filled shape');
   assert.equal(await page.locator('#camp').isDisabled(),true,'camp is disabled immediately when settlement travel starts');
   assert.equal(await page.locator('#cancel').isDisabled(),false,'the active journey can be cancelled');
   await page.locator('#cancel').click();
+  assert.equal(await page.locator('#route path').count(),0,'cancelling travel clears the plotted route');
   assert.equal(await page.locator('#camp').isDisabled(),false,'cancelling travel restores camp controls');
   await page.locator('.settlement[aria-label="Oakrest"]').click();
   await page.locator('#travel').click();
   await page.waitForFunction(()=>document.querySelector('#travelTitle').textContent.includes('arrived at Oakrest'),null,{timeout:15000});
+  assert.equal(await page.locator('#route path').count(),0,'arrival clears the completed route line');
   assert.equal(await page.locator('#camp').isDisabled(),false,'arrival restores camp controls');
   await page.locator('#center').click();
   await page.locator('#roamMode').click();
