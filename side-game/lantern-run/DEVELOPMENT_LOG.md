@@ -252,3 +252,13 @@
 - The first PR workflow exposed an existing darkness-test fixture that set `light:1` while leaving `moves:0`. That fixture is now invalid under the newly enforced 12-light accounting invariant, so movement correctly rejected it before reaching the darkness outcome.
 - Corrected the fixture to represent a valid active state with 11 moves and 1 light remaining. This preserves the original assertion: a safe non-goal move that consumes the final light ends in `darkness`.
 - The first workflow failed at the deterministic state suite; later stages were skipped. The implementation syntax check passed. Rerun the complete PR workflow after this fixture correction; no merge until all stages pass.
+
+
+## 28 December 2026 — Strict active/terminal state markers
+
+- **Branch:** `sidegame/lantern-active-terminal-guards-2026-12-28`, created from the current `sidegame/lantern-run` head `1ea92093e5df81331630d194468624f6e3764518`.
+- **Finding:** The active-state validator checked level, coordinates and counters but did not require the canonical active markers. A malformed state with a falsy non-boolean `ended` value or a stale terminal `outcome` could still be moved or hinted.
+- **Change:** Active states now require `ended === false` and `outcome === null`, matching the state returned by `initial()` and non-terminal `move()`. Movement and hint lookup fail closed; hint use preserves malformed input.
+- **Regression:** Added cases for numeric-zero, missing, and null `ended` markers and stale/missing `outcome` markers. Existing four-ruin routes, scoring and progress schema are unchanged.
+- **Validation:** Changes are submitted for the dedicated Lantern Run Node and Chromium workflow. No local Node run or physical-device test was performed in this automation session.
+- **Next:** Merge only after all deterministic, progress, UI, storage-fallback, interaction and Chromium checks pass.

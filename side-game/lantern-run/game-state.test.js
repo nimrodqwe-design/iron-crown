@@ -168,3 +168,20 @@ assert.equal(game.score(cleanScore),720,'a valid reachable escape retains its es
  assert.equal(game.hint(malformed),null,'hint lookup rejects malformed counters '+index);
  assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed counters '+index);
 });
+
+
+// An active run must have the exact non-terminal markers produced by initial()
+// and move(). Falsy/missing ended flags or stale outcomes are malformed.
+[
+ {...game.initial(),ended:0},
+ {...game.initial(),ended:undefined},
+ {...game.initial(),ended:null},
+ {...game.initial(),outcome:'escaped'},
+ {...game.initial(),outcome:'trapped'},
+ {...game.initial(),outcome:undefined}
+].forEach((malformed,index)=>{
+ assert.strictEqual(game.move(malformed,'up'),malformed,'movement rejects malformed terminal markers '+index);
+ assert.equal(game.hint(malformed),null,'hint lookup rejects malformed terminal markers '+index);
+ assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed terminal markers '+index);
+});
+console.log('Lantern Run active/terminal marker checks passed');
