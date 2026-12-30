@@ -378,6 +378,30 @@ async function run(){
   assert.deepEqual(resourceErrors,[]);
   await resourceContext.close();
 
+  const discoveryContext=await browser.newContext({viewport:{width:900,height:760},serviceWorkers:'block'});
+  const discoveryPage=await discoveryContext.newPage(),discoveryErrors=[];
+  discoveryPage.setDefaultTimeout(10000);
+  discoveryPage.on('pageerror',error=>discoveryErrors.push(error.message));
+  const discoverySeed=JSON.parse(JSON.stringify(seed));
+  discoverySeed.version=14;
+  discoverySeed.state.freePosition={x:335,y:455};
+  await discoveryPage.addInitScript(value=>localStorage.setItem('ironCrownSave',value),JSON.stringify(discoverySeed));
+  await discoveryPage.goto(url,{waitUntil:'load'});
+  await discoveryPage.locator('.settlement[aria-label="Kingsbridge"]').waitFor();
+  let landmarkLabels=await discoveryPage.locator('#discoveries text').allTextContents();
+  assert.deepEqual(landmarkLabels,['? Unexplored'],'an undiscovered landmark is visible when the party is within its discovery radius');
+  discoverySeed.state.freePosition={x:1500,y:950};
+  await discoveryPage.evaluate(value=>localStorage.setItem('ironCrownSave',value),JSON.stringify(discoverySeed));
+  await discoveryPage.reload({waitUntil:'load'});
+  assert.equal(await discoveryPage.locator('#discoveries text').count(),0,'an undiscovered landmark outside discovery radius stays hidden');
+  discoverySeed.state.discoveries=['watchtower'];
+  await discoveryPage.evaluate(value=>localStorage.setItem('ironCrownSave',value),JSON.stringify(discoverySeed));
+  await discoveryPage.reload({waitUntil:'load'});
+  landmarkLabels=await discoveryPage.locator('#discoveries text').allTextContents();
+  assert.deepEqual(landmarkLabels,["The King's Watch"],'a discovered landmark remains visible after restoring a save far from the site');
+  assert.deepEqual(discoveryErrors,[],'landmark visibility and restored discovery state produce no uncaught page errors');
+  await discoveryContext.close();
+
   const offlineContext=await browser.newContext({viewport:{width:900,height:760},serviceWorkers:'allow'});
   const offlinePage=await offlineContext.newPage(),offlineErrors=[];
   offlinePage.setDefaultTimeout(15000);
