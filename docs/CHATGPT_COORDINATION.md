@@ -1018,3 +1018,14 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - **Branch reconciliation:** Main remains authoritative. Historical map/world and battle branches are still divergent and touch overlapping shared files; no force updates or destructive cleanup were performed. Preserve them until a specific compatible vertical slice can be reconciled and tested.
 - **Checks and limits:** PR #110 real Chromium suite passed; PR #111 JavaScript workflow passed; PR #109 dedicated deterministic/UI/storage/interaction/Chromium PR workflow passed. No local checkout/test execution, physical Android, screen-reader, or cold offline relaunch was performed in this run. The Lantern Run post-merge workflow is queued.
 - **Next:** Iron Crown — keep release scope frozen; resolve remaining route-landmark acceptance only with observable browser evidence, and obtain physical Android/cold-offline evidence if available. Lantern Run — verify workflow 52485410438; retain the four-ruin scope and only change behavior for demonstrated defects.
+
+
+### 30 Dec 2026 — discovery landmark visibility acceptance
+
+- **Branch:** `test/discovery-landmark-visibility-2026-12-30`, based on main after PR #112 merged as `7bec8a2d48defc69aa930298b4849e5c02f85fa4`.
+- **Finding:** Existing browser smoke coverage asserted the map marker-layer order and legend but did not verify the actual discovery-landmark visibility rule implemented by `drawDiscoveries()`.
+- **Change:** Added a dedicated Chromium context that verifies an undiscovered site appears within the 150-map-unit discovery radius, remains hidden when far away, and a previously discovered site remains visible after restoring a save while far away.
+- **Scope:** Browser regression and coordination hand-off only. No world coordinates, discovery rules, campaign state, save schema or service-worker cache changed. This does not claim route-landmark navigation is implemented or tested.
+- **Track B:** PR #109 post-merge Lantern Run workflow `52485410438` completed successfully. PR #113 adds a minimum eight-move escape-score guard and regressions for impossible one- and seven-move escape states; its dedicated workflow is pending.
+- **Validation:** PR #112 JavaScript workflow `52485502322` passed and PR #112 was squash-merged to main as `7bec8a2d48defc69aa930298b4849e5c02f85fa4`. Main JavaScript and Pages post-merge workflows `52710312910` and `52710312971` were queued at inspection. No local Node/Playwright, physical Android, or cold browser-restart/offline test was performed.
+- **Next:** Iron Crown — merge the discovery visibility regression only after the complete JavaScript + Chromium workflow passes; keep route-landmark navigation, physical Android and cold-offline recovery gates open. Lantern Run — merge PR #113 only after all deterministic, progress, UI/storage/interaction and Chromium stages pass.
