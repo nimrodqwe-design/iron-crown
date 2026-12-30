@@ -137,6 +137,8 @@ const malformedScoreStates=[
  {...cleanScore,x:3},
  {...cleanScore,y:1},
  {...cleanScore,moves:0},
+ {...cleanScore,moves:1,light:11},
+ {...cleanScore,moves:7,light:5},
  {...cleanScore,moves:13},
  {...cleanScore,moves:8.5},
  {...cleanScore,light:-1},
@@ -150,6 +152,7 @@ const malformedScoreStates=[
 malformedScoreStates.forEach((malformed,index)=>{
  assert.equal(game.score(malformed),null,'malformed escaped state '+index+' must not receive a score');
 });
+assert.equal(cleanScore.moves,8,'the shortest start-to-exit route requires eight moves');
 assert.equal(game.score(cleanScore),720,'a valid reachable escape retains its established score');
 
 

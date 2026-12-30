@@ -262,3 +262,14 @@
 - **Regression:** Added cases for numeric-zero, missing, and null `ended` markers and stale/missing `outcome` markers. Existing four-ruin routes, scoring and progress schema are unchanged.
 - **Validation:** Changes are submitted for the dedicated Lantern Run Node and Chromium workflow. No local Node run or physical-device test was performed in this automation session.
 - **Next:** Merge only after all deterministic, progress, UI, storage-fallback, interaction and Chromium checks pass.
+
+
+## 30 December 2026 — reject impossible short escape scores
+
+- **Branch:** `sidegame/lantern-minimum-escape-distance-2026-12-30`, based on isolated sidegame head `dcf34361cad533316079b59abdfa1e39959f8782`.
+- **Finding:** The score validator required an escaped outcome, exit coordinates and consistent 12-light accounting, but accepted a fabricated escape with fewer than eight moves. The fixed start (0,4) and exit (4,0) have Manhattan distance eight, so no legal route can reach the exit in fewer moves.
+- **Change:** Derive the minimum possible escape moves from the fixed start and goal coordinates and reject escaped score states below that bound. Valid route scoring is unchanged.
+- **Regression:** Added fabricated one-move and seven-move escape cases with matching light totals; the actual eight-move route remains the positive control.
+- **Scope:** State module, deterministic state test and this log only. No puzzle layout, scoring formula for valid runs, progress schema, UI or runtime dependency changed.
+- **Validation:** Await the dedicated Lantern Run CI, including deterministic, progress, UI/storage/interaction and Chromium stages. No local Node/Playwright or physical-device test is claimed.
+- **Next:** Merge only after the complete workflow passes; keep the four-ruin game and save format stable.
