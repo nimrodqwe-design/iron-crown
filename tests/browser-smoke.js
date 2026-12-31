@@ -390,7 +390,7 @@ async function run(){
   await discoveryPage.locator('.settlement[aria-label="Kingsbridge"]').waitFor();
   let landmarkLabels=await discoveryPage.locator('#discoveries text').allTextContents();
   assert.deepEqual(landmarkLabels,['? Unexplored'],'an undiscovered landmark is visible when the party is within its discovery radius');
-  discoverySeed.state.freePosition={x:1500,y:950};
+  discoverySeed.state.freePosition={x:0,y:0};
   await discoveryPage.evaluate(value=>localStorage.setItem('ironCrownSave',value),JSON.stringify(discoverySeed));
   await discoveryPage.reload({waitUntil:'load'});
   assert.equal(await discoveryPage.locator('#discoveries text').count(),0,'an undiscovered landmark outside discovery radius stays hidden');
