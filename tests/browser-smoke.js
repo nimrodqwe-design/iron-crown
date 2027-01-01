@@ -378,6 +378,47 @@ async function run(){
   assert.deepEqual(resourceErrors,[]);
   await resourceContext.close();
 
+  const discoveryContext=await browser.newContext({viewport:{width:900,height:760},serviceWorkers:'block'});
+  const discoveryPage=await discoveryContext.newPage(),discoveryErrors=[];
+  discoveryPage.setDefaultTimeout(10000);
+  discoveryPage.on('pageerror',error=>discoveryErrors.push(error.message));
+  const discoverySeed=JSON.parse(JSON.stringify(seed));
+  discoverySeed.version=14;
+  discoverySeed.state.freePosition={x:335,y:455};
+  await discoveryPage.addInitScript(value=>localStorage.setItem('ironCrownSave',value),JSON.stringify(discoverySeed));
+  await discoveryPage.goto(url,{waitUntil:'load'});
+  await discoveryPage.locator('.settlement[aria-label="Kingsbridge"]').waitFor();
+  let landmarkLabels=await discoveryPage.locator('#discoveries text').allTextContents();
+  assert.deepEqual(landmarkLabels,['? Unexplored'],'an undiscovered landmark is visible when the party is within its discovery radius');
+  assert.deepEqual(discoveryErrors,[]);
+  await discoveryContext.close();
+
+  const farDiscoveryContext=await browser.newContext({viewport:{width:900,height:760},serviceWorkers:'block'});
+  const farDiscoveryPage=await farDiscoveryContext.newPage();
+  const farDiscoverySeed=JSON.parse(JSON.stringify(seed));
+  farDiscoverySeed.version=14;
+  farDiscoverySeed.state.freePosition={x:1500,y:950};
+  await farDiscoveryPage.addInitScript(value=>localStorage.setItem('ironCrownSave',value),JSON.stringify(farDiscoverySeed));
+  await farDiscoveryPage.goto(url,{waitUntil:'load'});
+  await farDiscoveryPage.locator('.settlement[aria-label="Kingsbridge"]').waitFor();
+  assert.equal(await farDiscoveryPage.locator('#discoveries text').count(),0,'all undiscovered landmarks stay hidden when the party is outside every discovery radius');
+  await farDiscoveryContext.close();
+
+  const restoredDiscoveryContext=await browser.newContext({viewport:{width:900,height:760},serviceWorkers:'block'});
+  const restoredDiscoveryPage=await restoredDiscoveryContext.newPage(),restoredDiscoveryErrors=[];
+  restoredDiscoveryPage.on('pageerror',error=>restoredDiscoveryErrors.push(error.message));
+  const restoredDiscoverySeed=JSON.parse(JSON.stringify(seed));
+  restoredDiscoverySeed.version=14;
+  restoredDiscoverySeed.state.freePosition={x:1500,y:950};
+  restoredDiscoverySeed.state.discoveries=['watchtower'];
+  await restoredDiscoveryPage.addInitScript(value=>localStorage.setItem('ironCrownSave',value),JSON.stringify(restoredDiscoverySeed));
+  await restoredDiscoveryPage.goto(url,{waitUntil:'load'});
+  await restoredDiscoveryPage.locator('.settlement[aria-label="Kingsbridge"]').waitFor();
+  landmarkLabels=await restoredDiscoveryPage.locator('#discoveries text').allTextContents();
+  assert.deepEqual(landmarkLabels,["The King's Watch"],'a discovered landmark remains visible after restoring a save far from the site');
+  assert.deepEqual(restoredDiscoveryErrors,[],'restored discovery state produces no uncaught page errors');
+  await restoredDiscoveryContext.close();
+
   const offlineContext=await browser.newContext({viewport:{width:900,height:760},serviceWorkers:'allow'});
   const offlinePage=await offlineContext.newPage(),offlineErrors=[];
   offlinePage.setDefaultTimeout(15000);

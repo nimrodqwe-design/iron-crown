@@ -1018,3 +1018,26 @@ The fresh main push created by the 21 Nov coordination hand-off succeeded: JavaS
 - **Branch reconciliation:** Main remains authoritative. Historical map/world and battle branches are still divergent and touch overlapping shared files; no force updates or destructive cleanup were performed. Preserve them until a specific compatible vertical slice can be reconciled and tested.
 - **Checks and limits:** PR #110 real Chromium suite passed; PR #111 JavaScript workflow passed; PR #109 dedicated deterministic/UI/storage/interaction/Chromium PR workflow passed. No local checkout/test execution, physical Android, screen-reader, or cold offline relaunch was performed in this run. The Lantern Run post-merge workflow is queued.
 - **Next:** Iron Crown — keep release scope frozen; resolve remaining route-landmark acceptance only with observable browser evidence, and obtain physical Android/cold-offline evidence if available. Lantern Run — verify workflow 52485410438; retain the four-ruin scope and only change behavior for demonstrated defects.
+
+
+### 30 Dec 2026 — discovery landmark visibility acceptance
+
+- **Branch:** `test/discovery-landmark-visibility-2026-12-30`, based on main after PR #112 merged as `7bec8a2d48defc69aa930298b4849e5c02f85fa4`.
+- **Finding:** Existing browser smoke coverage asserted the map marker-layer order and legend but did not verify the actual discovery-landmark visibility rule implemented by `drawDiscoveries()`.
+- **Change:** Added a dedicated Chromium context that verifies an undiscovered site appears within the 150-map-unit discovery radius, remains hidden when far away, and a previously discovered site remains visible after restoring a save while far away.
+- **Scope:** Browser regression and coordination hand-off only. No world coordinates, discovery rules, campaign state, save schema or service-worker cache changed. This does not claim route-landmark navigation is implemented or tested.
+- **Track B:** PR #109 post-merge Lantern Run workflow `52485410438` completed successfully. PR #113 adds a minimum eight-move escape-score guard and regressions for impossible one- and seven-move escape states; its dedicated workflow is pending.
+- **Validation:** PR #112 JavaScript workflow `52485502322` passed and PR #112 was squash-merged to main as `7bec8a2d48defc69aa930298b4849e5c02f85fa4`. Main JavaScript and Pages post-merge workflows `52710312910` and `52710312971` were queued at inspection. No local Node/Playwright, physical Android, or cold browser-restart/offline test was performed.
+- **Next:** Iron Crown — merge the discovery visibility regression only after the complete JavaScript + Chromium workflow passes; keep route-landmark navigation, physical Android and cold-offline recovery gates open. Lantern Run — merge PR #113 only after all deterministic, progress, UI/storage/interaction and Chromium stages pass.
+
+
+### 31 Dec 2026 — discovery visibility test correction
+
+- **PR:** #114, branch `test/discovery-landmark-visibility-2026-12-30`.
+- **Observed failure:** The first Chromium run (#52710516193) passed syntax and all focused Node tests, then failed the browser assertion that no undiscovered labels remained after changing localStorage and reloading.
+- **Cause:** The test reused one browser page and manually replaced localStorage before reload. The app's pagehide save wrote the old in-memory campaign state back over the test fixture. The test therefore did not reliably exercise the intended restored position.
+- **Correction:** Commit `1148f3b25f1bc0b7e4e6336b339b578bea53aaa6` isolates the near, far and discovered-save scenarios in three independent browser contexts. Each fixture is installed before its page's first navigation, avoiding pagehide overwrite between scenarios.
+- **Validation:** Updated PR workflow #52933485295 passed JavaScript syntax and focused Node tests; Playwright Chromium installation was in progress at the latest inspection, with the real Chromium smoke test still pending. Do not merge until the complete workflow succeeds.
+- **Track B:** Lantern Run PR #113 is merged. Its post-merge workflow #52710553210 completed successfully. A docs-only hand-off was committed to `sidegame/lantern-run` as `ca85c435e37019f3a5b2e258bca853d3b47bed05`; its workflow #52933513321 was queued.
+- **Release limits:** No physical Android, screen-reader or cold browser-restart/offline test was performed. Route-landmark navigation remains unverified; this discovery visibility test does not close that criterion.
+- **Next:** Wait for #52933485295. If Chromium passes, review and merge PR #114. If it fails, use the new job log to correct the fixture without changing production discovery rules. Verify #52933513321 before treating today's Lantern Run documentation check as green.
