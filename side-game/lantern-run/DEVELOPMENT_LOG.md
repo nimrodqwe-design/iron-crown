@@ -273,3 +273,13 @@
 - **Scope:** State module, deterministic state test and this log only. No puzzle layout, scoring formula for valid runs, progress schema, UI or runtime dependency changed.
 - **Validation:** Await the dedicated Lantern Run CI, including deterministic, progress, UI/storage/interaction and Chromium stages. No local Node/Playwright or physical-device test is claimed.
 - **Next:** Merge only after the complete workflow passes; keep the four-ruin game and save format stable.
+
+
+## 1 January 2027 — post-merge verification and stability hold
+
+- **Baseline:** `sidegame/lantern-run`, nested project path `side-game/lantern-run/`. The branch root is not the side game; the actual game, tests and README live in the nested directory.
+- **Audit:** Re-read the nested README, `game-state.js`, deterministic state tests and UI entry point. Four deterministic 5×5 ruins, the 12-move/light accounting contract, strict active-state markers, minimum eight-move escape-score guard, safe BFS hints, versioned per-ruin records, keyboard controls and adjacent-tile touch controls remain in place.
+- **Validation:** Lantern Run workflow #52933513321 completed successfully on 31 Dec 2026. Its single CI job passed syntax, deterministic state tests, progress storage tests, UI contract tests, storage fallback tests, UI interaction tests, Playwright/Chromium installation and real Chromium smoke tests.
+- **Decision:** No additional gameplay defect was demonstrated by this source audit. No runtime code, ruin layout, score formula or progress schema changed in this run.
+- **Limitations:** No local Node execution, physical Android device, or real screen-reader test was performed. Chromium smoke coverage is automated browser evidence, not physical-device certification.
+- **Next:** Keep the four-ruin scope stable. Prioritize reproducible accessibility/state-integrity defects and physical-device feedback when available; avoid speculative mechanics expansion.
