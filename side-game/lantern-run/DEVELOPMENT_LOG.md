@@ -283,3 +283,14 @@
 - **Decision:** No additional gameplay defect was demonstrated by this source audit. No runtime code, ruin layout, score formula or progress schema changed in this run.
 - **Limitations:** No local Node execution, physical Android device, or real screen-reader test was performed. Chromium smoke coverage is automated browser evidence, not physical-device certification.
 - **Next:** Keep the four-ruin scope stable. Prioritize reproducible accessibility/state-integrity defects and physical-device feedback when available; avoid speculative mechanics expansion.
+
+
+## 2 January 2027 — reject active states on terminal cells
+
+- **Finding:** The active-state validator accepted an unfinished run positioned directly on the exit or a ruin hazard. Those are terminal cells in every layout; normal movement ends the run immediately when entering either cell. Accepting such a state could allow subsequent movement/hint operations from an impossible position.
+- **Change:** PR #117 added explicit rejection of the exit coordinate and every hazard coordinate in active-state validation. Movement returns the original malformed state, hint lookup returns null, and hint use leaves the state unchanged.
+- **Regression:** The state test scans every cell in all four deterministic ruins and checks all three operations for every goal/hazard cell. Existing route, scoring, hint, progress and UI contracts are unchanged.
+- **Merge:** PR #117 was squash-merged into sidegame/lantern-run as 71b2f105d2ee23b527be5c658f0abcd4355cb09. Feature commits: f00fcce776801ee31b5e828e6d202e96a6fa2d06 and eee6783719966dd94a2ece4b7854583de1b21e61.
+- **Validation:** PR workflow 53270499902 passed the complete deterministic, progress-storage, UI-contract, storage-fallback, interaction, Playwright/Chromium installation and real Chromium smoke stages. Earlier push workflows 53270483483 and 53270496357 also passed. Post-merge branch workflow 53270441923 was still running at the time of this update.
+- **Limitations:** No physical Android or screen-reader test was performed. Chromium CI is automated browser evidence only.
+- **Next:** Verify post-merge workflow 53270441923. Keep the four-ruin layouts and existing progress schema stable; only add further mechanics or state rules when supported by a reproducible defect or clear player need.
