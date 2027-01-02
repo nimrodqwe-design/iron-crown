@@ -188,3 +188,21 @@ assert.equal(game.score(cleanScore),720,'a valid reachable escape retains its es
  assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves malformed terminal markers '+index);
 });
 console.log('Lantern Run active/terminal marker checks passed');
+
+
+// Active states cannot occupy terminal cells. A malformed unfinished run
+// on an exit or hazard must fail closed for every state action.
+for(let level=0;level<game.LEVEL_COUNT;level++){
+ for(let y=0;y<game.SIZE;y++){
+  for(let x=0;x<game.SIZE;x++){
+   const kind=game.cellKind(x,y,level);
+   if(kind!=='goal'&&kind!=='trap')continue;
+   const malformed={...game.initial(level),x,y};
+   assert.strictEqual(game.move(malformed,'up'),malformed,'movement rejects active run on '+kind+' at '+level+':'+x+','+y);
+   assert.equal(game.hint(malformed),null,'hint rejects active run on '+kind+' at '+level+':'+x+','+y);
+   assert.strictEqual(game.useHint(malformed),malformed,'hint use preserves active run on '+kind+' at '+level+':'+x+','+y);
+  }
+ }
+}
+console.log('Lantern Run terminal-cell active-state checks passed');
+
