@@ -20,6 +20,8 @@
   function validActiveState(state){
     return !!state&&typeof state==='object'&&state.ended===false&&state.outcome===null&&validLevel(state.level)&&
       Number.isInteger(state.x)&&Number.isInteger(state.y)&&state.x>=0&&state.y>=0&&state.x<SIZE&&state.y<SIZE&&
+      !(state.x===GOAL.x&&state.y===GOAL.y)&&
+      !LEVELS[state.level].traps.has(state.x+','+state.y)&&
       Number.isInteger(state.light)&&state.light>=1&&state.light<=12&&
       Number.isInteger(state.moves)&&state.moves>=0&&state.moves<12&&state.moves+state.light===12&&
       Number.isInteger(state.hintsUsed)&&state.hintsUsed>=0&&state.hintsUsed<=100;
